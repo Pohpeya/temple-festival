@@ -1,0 +1,276 @@
+import { getSavedSoundMuted, saveSoundMuted } from './storage.js';
+
+/**
+ * Synthesizes kid-friendly sound effects using the Web Audio API
+ * with zero external audio asset dependencies.
+ */
+class SoundManager {
+  constructor() {
+    this.ctx = null;
+    this.muted = getSavedSoundMuted();
+    this.noiseBuffer = null;
+  }
+
+  _ensureContext() {
+    if (typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  unlock() {
+    this._ensureContext();
+  }
+
+  isMuted() {
+    return this.muted;
+  }
+
+  setMuted(muted) {
+    this.muted = Boolean(muted);
+    saveSoundMuted(this.muted);
+    if (!this.muted) {
+      this.unlock();
+    }
+    return this.muted;
+  }
+
+  toggleMute() {
+    return this.setMuted(!this.muted);
+  }
+
+  _getNoiseBuffer(ctx) {
+    if (this.noiseBuffer && this.noiseBuffer.sampleRate === ctx.sampleRate) {
+      return this.noiseBuffer;
+    }
+    const length = Math.floor(ctx.sampleRate * 0.5);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    this.noiseBuffer = buffer;
+    return buffer;
+  }
+
+  playClick() {
+    if (this.muted) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.085);
+  }
+
+  playThrow() {
+    if (this.muted) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(560, now + 0.14);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.17);
+  }
+
+  playRingClink() {
+    if (this.muted) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(980, now);
+    osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  }
+
+  playRingScore(isBonus = false) {
+    if (this.muted) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = isBonus ? [587.33, 739.99, 880, 1174.66] : [523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.065;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.18, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.25);
+    });
+  }
+
+  playDartThrow() {
+    if (this.muted) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this._getNoiseBuffer(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1400, now);
+    filter.frequency.exponentialRampToValueAtTime(2800, now + 0.09);
+    filter.Q.value = 1.8;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now);
+    src.stop(now + 0.11);
+  }
+
+  playDartThud() {
+    if (this.muted) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(170, now);
+    osc.frequency.exponentialRampToValueAtTime(65, now + 0.08);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  playBalloonPop(isBonus = false) {
+    if (this.muted) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Crisp pop noise burst
+    const src = ctx.createBufferSource();
+    src.buffer = this._getNoiseBuffer(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(750, now);
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.32, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    src.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    src.start(now);
+    src.stop(now + 0.09);
+
+    // Cheerful pop pitch drop
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(isBonus ? 640 : 480, now);
+    osc.frequency.exponentialRampToValueAtTime(130, now + 0.07);
+    oscGain.gain.setValueAtTime(0.22, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+
+    if (isBonus) {
+      [880, 1174.66].forEach((freq, idx) => {
+        const t = now + 0.04 + idx * 0.055;
+        const chime = ctx.createOscillator();
+        const cg = ctx.createGain();
+        chime.type = 'triangle';
+        chime.frequency.setValueAtTime(freq, t);
+        cg.gain.setValueAtTime(0.16, t);
+        cg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        chime.connect(cg);
+        cg.connect(ctx.destination);
+        chime.start(t);
+        chime.stop(t + 0.23);
+      });
+    }
+  }
+
+  playFanfare() {
+    if (this.muted) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Bright celebratory fanfare notes
+    const melody = [
+      { freq: 523.25, time: 0.0, dur: 0.14 },
+      { freq: 659.25, time: 0.11, dur: 0.14 },
+      { freq: 783.99, time: 0.22, dur: 0.16 },
+      { freq: 1046.5, time: 0.36, dur: 0.45 },
+    ];
+    melody.forEach((n) => {
+      const t = now + n.time;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(n.freq, t);
+      gain.gain.setValueAtTime(0.18, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + n.dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + n.dur + 0.02);
+    });
+
+    // Soft synthesized applause claps
+    for (let i = 0; i < 9; i++) {
+      const t = now + 0.18 + i * 0.085 + (Math.random() * 0.025);
+      const src = ctx.createBufferSource();
+      src.buffer = this._getNoiseBuffer(ctx);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1100 + Math.random() * 700, t);
+      filter.Q.value = 1.2;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(t);
+      src.stop(t + 0.07);
+    }
+  }
+}
+
+export const sound = new SoundManager();

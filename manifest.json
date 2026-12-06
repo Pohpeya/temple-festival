@@ -1,0 +1,19 @@
+{
+  "name": "งานวัดหรรษา",
+  "short_name": "งานวัดหรรษา",
+  "description": "เกมงานวัดไทยแสนสนุกสำหรับเด็ก โยนห่วงเข้าขวด และปาลูกดอกป๊อปลูกโป่ง",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2e1065",
+  "theme_color": "#3b1d5e",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
