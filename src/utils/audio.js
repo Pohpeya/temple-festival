@@ -316,9 +316,17 @@ class SoundManager {
     if (this.muted || this._stageTimer) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
-    // Cheerful pentatonic Thai temple fair synth beat
-    const melody = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33];
+
+    // Toey Khong (เต้ยโขง) Isan Lam Toey pentatonic melody in A minor (Lai Yai)
+    const A4 = 440.0, G4 = 392.0, C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880.0;
+    const melody = [
+      E5, E5, G5, A5, G5, E5, D5, E5,
+      D5, E5, D5, C5, A4, C5, D5, E5,
+      A5, A5, G5, E5, D5, C5, D5, E5,
+      D5, C5, A4, G4, A4, C5, A4, 0,
+    ];
     let step = 0;
+
     const playStep = () => {
       if (this.muted) {
         this.stopStageMusic();
@@ -328,33 +336,59 @@ class SoundManager {
       if (!c) return;
       const now = c.currentTime;
       const freq = melody[step % melody.length];
-      const osc = c.createOscillator();
-      const gain = c.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      osc.connect(gain);
-      gain.connect(c.destination);
-      osc.start(now);
-      osc.stop(now + 0.21);
 
-      if (step % 2 === 0) {
-        const bass = c.createOscillator();
-        const bg = c.createGain();
-        bass.type = 'sine';
-        bass.frequency.setValueAtTime(step % 4 === 0 ? 130.81 : 196.0, now);
-        bg.gain.setValueAtTime(0.11, now);
-        bg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        bass.connect(bg);
-        bg.connect(c.destination);
-        bass.start(now);
-        bass.stop(now + 0.19);
+      // Isan Phin / Khaen lead voice
+      if (freq > 0) {
+        const osc = c.createOscillator();
+        const filter = c.createBiquadFilter();
+        const gain = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2200, now);
+        filter.frequency.exponentialRampToValueAtTime(850, now + 0.16);
+        gain.gain.setValueAtTime(0.085, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
       }
+
+      // Klong Yao / Lam Toey bass drum on beats
+      if (step % 2 === 0) {
+        const drum = c.createOscillator();
+        const dg = c.createGain();
+        drum.type = 'sine';
+        const isDownBeat = step % 4 === 0;
+        drum.frequency.setValueAtTime(isDownBeat ? 135 : 105, now);
+        drum.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+        dg.gain.setValueAtTime(isDownBeat ? 0.16 : 0.11, now);
+        dg.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        drum.connect(dg);
+        dg.connect(c.destination);
+        drum.start(now);
+        drum.stop(now + 0.14);
+      } else {
+        // Crisp Ching (ฉิ่ง) cymbal accent on off-beats
+        const ching = c.createOscillator();
+        const cg = c.createGain();
+        ching.type = 'triangle';
+        ching.frequency.setValueAtTime(2800, now);
+        cg.gain.setValueAtTime(0.035, now);
+        cg.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        ching.connect(cg);
+        cg.connect(c.destination);
+        ching.start(now);
+        ching.stop(now + 0.065);
+      }
+
       step += 1;
     };
+
     playStep();
-    this._stageTimer = window.setInterval(playStep, 230);
+    this._stageTimer = window.setInterval(playStep, 175);
   }
 
   stopStageMusic() {

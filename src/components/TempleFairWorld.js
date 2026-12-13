@@ -220,8 +220,8 @@ const RIDES = [
   {
     id: 'stage',
     type: 'ride',
-    title: 'เวทีดนตรีงานวัด',
-    actionLabel: '🎤 ขึ้นเวทีเต้น!',
+    title: 'เวทีเพลงเต้ยโขง',
+    actionLabel: '🎤 ร้องเพลงเต้ยโขง!',
     exitLabel: '🚪 ลงจากเวที',
     x: -12.0,
     z: -0.5,
@@ -1021,7 +1021,7 @@ export function TempleFairWorld({
         setShowWalkHint(false);
         if (item.id === 'stage') {
           sound.startStageMusic();
-          showNotice('🎤 เต้นรำบนเวทีงานวัดเลย!');
+          showNotice('🎤 ร้องเต้นเพลงเต้ยโขงกันเลย! 🎶');
         } else if (item.id === 'ferris') {
           showNotice('🎡 ชมวิวงานวัดบนชิงช้าสวรรค์!');
         } else {
