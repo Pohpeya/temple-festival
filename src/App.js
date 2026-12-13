@@ -13,7 +13,7 @@ export function App() {
   const [showPrizes, setShowPrizes] = useState(false);
   const [progress, setProgress] = useState(() => loadProgress());
   const [isMuted, setIsMuted] = useState(() => sound.isMuted());
-  const playerPosRef = useRef({ x: 700, y: 770 });
+  const playerPosRef = useRef({ x: 0, z: 7.5 });
 
   const handleToggleSound = useCallback(() => {
     sound.unlock();
