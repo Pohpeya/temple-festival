@@ -70,12 +70,12 @@ const BOOTHS = [
     actionLabel: '🍭 รับสายไหมฟรี!',
     rewardText: 'หวานอร่อยจัง! +5 🎟️',
     x: -12.5,
-    z: 7,
+    z: 8.5,
     w: 5.2,
     d: 3.4,
     rotY: 0.45,
     triggerX: -9.8,
-    triggerZ: 8.6,
+    triggerZ: 9.8,
     triggerR: 2.6,
     color: '#f472b6',
     stripeA: 0xec4899,
@@ -89,12 +89,12 @@ const BOOTHS = [
     actionLabel: '🍢 ชิมลูกชิ้นปิ้ง!',
     rewardText: 'หอมอร่อยมาก! +5 🎟️',
     x: 12.5,
-    z: 7,
+    z: 8.5,
     w: 5.2,
     d: 3.4,
     rotY: -0.45,
     triggerX: 9.8,
-    triggerZ: 8.6,
+    triggerZ: 9.8,
     triggerR: 2.6,
     color: '#f59e0b',
     stripeA: 0xd97706,
@@ -103,19 +103,53 @@ const BOOTHS = [
   },
 ];
 
+const RIDES = [
+  {
+    id: 'ferris',
+    type: 'ride',
+    title: 'ชิงช้าสวรรค์ยักษ์',
+    actionLabel: '🎡 นั่งชิงช้าสวรรค์!',
+    exitLabel: '🚪 ลงจากชิงช้า',
+    x: 0,
+    z: 16.5,
+    triggerX: 0,
+    triggerZ: 12.0,
+    triggerR: 2.8,
+    color: '#facc15',
+    icon: '🎡',
+  },
+  {
+    id: 'carousel',
+    type: 'ride',
+    title: 'ม้าหมุนหรรษา',
+    actionLabel: '🎠 นั่งม้าหมุน!',
+    exitLabel: '🚪 ลงจากม้าหมุน',
+    x: 12.5,
+    z: -0.5,
+    triggerX: 8.2,
+    triggerZ: -0.5,
+    triggerR: 2.8,
+    color: '#c084fc',
+    icon: '🎠',
+  },
+];
+
+const ALL_ATTRACTIONS = [...BOOTHS, ...RIDES];
+
 const COLLIDERS = [
   ...BOOTHS.map((b) => ({ x: b.x, z: b.z, r: Math.max(b.w, b.d) * 0.52 })),
   { x: 0, z: 0, r: 2.4 }, // Central Thai pavilion
-  { x: 0, z: 16.5, r: 3.2 }, // Giant Ferris wheel base
+  { x: 0, z: 16.5, r: 3.4 }, // Giant Ferris wheel base
+  { x: 12.5, z: -0.5, r: 3.7 }, // Carousel base
 ];
 
 const NPC_CHAT = [
   'งานวัดสนุกจัง!',
   'ไปโยนห่วงกัน!',
+  'ชิงช้าสวรรค์สูงมาก!',
+  'ม้าหมุนน่ารักสุดๆ!',
   'ลูกโป่งสีทอง +30!',
   'สายไหมหวานมาก!',
-  'ชิงช้าสวรรค์สวยจัง',
-  'อยากได้ตุ๊กตาช้าง!',
 ];
 
 function makeSignTexture(text, bgColor = '#2e1065', borderColor = '#facc15') {
@@ -172,23 +206,20 @@ function makeChatSprite(text) {
 function buildCharacterMesh(shirtHex, hairHex, isPlayer = false) {
   const group = new THREE.Group();
 
-  // Torso
-  const torsoGeo = new THREE.BoxGeometry(0.68, 0.75, 0.4);
-  const torsoMat = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.65 });
-  const torso = new THREE.Mesh(torsoGeo, torsoMat);
+  const torso = new THREE.Mesh(
+    new THREE.BoxGeometry(0.68, 0.75, 0.4),
+    new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.65 })
+  );
   torso.position.y = 1.05;
   torso.castShadow = true;
   group.add(torso);
 
-  // Head
-  const headGeo = new THREE.SphereGeometry(0.34, 16, 14);
   const skinMat = new THREE.MeshStandardMaterial({ color: 0xffd1a4, roughness: 0.7 });
-  const head = new THREE.Mesh(headGeo, skinMat);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 14), skinMat);
   head.position.y = 1.72;
   head.castShadow = true;
   group.add(head);
 
-  // Eyes (facing +Z in local space)
   const eyeGeo = new THREE.SphereGeometry(0.045, 8, 8);
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b4b });
   const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
@@ -197,30 +228,31 @@ function buildCharacterMesh(shirtHex, hairHex, isPlayer = false) {
   eyeR.position.set(0.12, 1.74, 0.3);
   group.add(eyeL, eyeR);
 
-  // Hair or Red/Gold Cap
   if (isPlayer) {
-    const capGeo = new THREE.SphereGeometry(0.36, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55);
-    const capMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 });
-    const cap = new THREE.Mesh(capGeo, capMat);
+    const cap = new THREE.Mesh(
+      new THREE.SphereGeometry(0.36, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 })
+    );
     cap.position.y = 1.76;
     cap.castShadow = true;
     group.add(cap);
 
-    const visorGeo = new THREE.BoxGeometry(0.42, 0.06, 0.28);
-    const visorMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
-    const visor = new THREE.Mesh(visorGeo, visorMat);
+    const visor = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.06, 0.28),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
+    );
     visor.position.set(0, 1.82, 0.3);
     group.add(visor);
   } else {
-    const hairGeo = new THREE.SphereGeometry(0.355, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.6);
-    const hairMat = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.8 });
-    const hair = new THREE.Mesh(hairGeo, hairMat);
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.355, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.6),
+      new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.8 })
+    );
     hair.position.y = 1.75;
     hair.rotation.x = -0.2;
     group.add(hair);
   }
 
-  // Arms
   const armGeo = new THREE.BoxGeometry(0.2, 0.6, 0.2);
   const armL = new THREE.Mesh(armGeo, skinMat);
   armL.position.set(-0.46, 1.05, 0);
@@ -230,7 +262,6 @@ function buildCharacterMesh(shirtHex, hairHex, isPlayer = false) {
   armR.castShadow = true;
   group.add(armL, armR);
 
-  // Legs
   const legGeo = new THREE.BoxGeometry(0.24, 0.65, 0.24);
   const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
   const legL = new THREE.Mesh(legGeo, legMat);
@@ -241,21 +272,23 @@ function buildCharacterMesh(shirtHex, hairHex, isPlayer = false) {
   legR.castShadow = true;
   group.add(legL, legR);
 
+  let ring = null;
   if (isPlayer) {
-    const ringGeo = new THREE.RingGeometry(0.68, 0.84, 28);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xfacc15,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.8,
-    });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.68, 0.84, 28),
+      new THREE.MeshBasicMaterial({
+        color: 0xfacc15,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.8,
+      })
+    );
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.04;
     group.add(ring);
   }
 
-  return { group, armL, armR, legL, legR };
+  return { group, armL, armR, legL, legR, ring };
 }
 
 function buildBoothMesh(b) {
@@ -266,7 +299,6 @@ function buildBoothMesh(b) {
   const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
   const counterMat = new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.75 });
 
-  // Wooden base platform
   const floor = new THREE.Mesh(
     new THREE.BoxGeometry(b.w, 0.22, b.d),
     new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 })
@@ -275,14 +307,12 @@ function buildBoothMesh(b) {
   floor.receiveShadow = true;
   g.add(floor);
 
-  // Front counter
   const counter = new THREE.Mesh(new THREE.BoxGeometry(b.w - 0.3, 1.1, 0.8), counterMat);
   counter.position.set(0, 0.65, b.d * 0.34);
   counter.castShadow = true;
   counter.receiveShadow = true;
   g.add(counter);
 
-  // Back wall
   const backWall = new THREE.Mesh(
     new THREE.BoxGeometry(b.w - 0.3, 2.7, 0.25),
     new THREE.MeshStandardMaterial({ color: 0x3b0764, roughness: 0.8 })
@@ -291,7 +321,6 @@ function buildBoothMesh(b) {
   backWall.castShadow = true;
   g.add(backWall);
 
-  // 4 Corner Posts
   const postGeo = new THREE.CylinderGeometry(0.11, 0.11, 3.0, 8);
   [
     [-b.w * 0.46, -b.d * 0.42],
@@ -305,7 +334,6 @@ function buildBoothMesh(b) {
     g.add(post);
   });
 
-  // Striped Pitched Roof Awning
   const stripes = 6;
   const sw = (b.w + 0.4) / stripes;
   for (let i = 0; i < stripes; i++) {
@@ -322,7 +350,6 @@ function buildBoothMesh(b) {
     g.add(roofTile);
   }
 
-  // Glowing Signboard on top front
   const signTex = makeSignTexture(`${b.icon} ${b.title}`);
   const signMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(b.w * 0.82, 1.05),
@@ -331,15 +358,11 @@ function buildBoothMesh(b) {
   signMesh.position.set(0, 3.72, b.d * 0.42);
   g.add(signMesh);
 
-  // Authentic 3D Mini Props per Booth!
   if (b.id === 'ring-toss') {
     const bottleColors = [0xef4444, 0x22c55e, 0xfacc15, 0x38bdf8, 0xa855f7];
     const bGeo = new THREE.CylinderGeometry(0.14, 0.16, 0.55, 10);
     for (let i = 0; i < 5; i++) {
-      const bm = new THREE.Mesh(
-        bGeo,
-        new THREE.MeshStandardMaterial({ color: bottleColors[i], roughness: 0.3 })
-      );
+      const bm = new THREE.Mesh(bGeo, new THREE.MeshStandardMaterial({ color: bottleColors[i], roughness: 0.3 }));
       bm.position.set(-1.6 + i * 0.8, 1.5, b.d * 0.34);
       bm.castShadow = true;
       g.add(bm);
@@ -351,10 +374,7 @@ function buildBoothMesh(b) {
       for (let c = 0; c < 5; c++) {
         const bal = new THREE.Mesh(
           balGeo,
-          new THREE.MeshStandardMaterial({
-            color: bColors[(r * 5 + c) % bColors.length],
-            roughness: 0.25,
-          })
+          new THREE.MeshStandardMaterial({ color: bColors[(r * 5 + c) % bColors.length], roughness: 0.25 })
         );
         bal.scale.set(1, 1.2, 0.8);
         bal.position.set(-1.8 + c * 0.9, 1.45 + r * 0.65, -b.d * 0.26);
@@ -365,10 +385,7 @@ function buildBoothMesh(b) {
     const plushColors = [0xfde047, 0xfbcfe8, 0x38bdf8, 0xfdba74];
     const pGeo = new THREE.SphereGeometry(0.32, 12, 10);
     for (let i = 0; i < 4; i++) {
-      const p = new THREE.Mesh(
-        pGeo,
-        new THREE.MeshStandardMaterial({ color: plushColors[i], roughness: 0.6 })
-      );
+      const p = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: plushColors[i], roughness: 0.6 }));
       p.position.set(-1.35 + i * 0.9, 1.52, b.d * 0.28);
       g.add(p);
     }
@@ -393,6 +410,101 @@ function buildBoothMesh(b) {
   return g;
 }
 
+function buildCarouselMesh(cx, cz) {
+  const group = new THREE.Group();
+  group.position.set(cx, 0, cz);
+
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.3 });
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 });
+  const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.5 });
+
+  // Fixed outer base step
+  const stepBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.5, 3.7, 0.26, 24),
+    new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.8 })
+  );
+  stepBase.position.y = 0.13;
+  stepBase.receiveShadow = true;
+  group.add(stepBase);
+
+  // Rotating turntable + canopy + horses
+  const spinner = new THREE.Group();
+  group.add(spinner);
+
+  const deck = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.2, 3.2, 0.18, 24),
+    new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.6 })
+  );
+  deck.position.y = 0.35;
+  deck.receiveShadow = true;
+  spinner.add(deck);
+
+  // Center ornate column
+  const centerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 3.4, 14), goldMat);
+  centerPole.position.y = 2.05;
+  centerPole.castShadow = true;
+  spinner.add(centerPole);
+
+  // Conical canopy roof
+  const canopy = new THREE.Mesh(new THREE.ConeGeometry(3.55, 1.65, 16), redMat);
+  canopy.position.y = 4.45;
+  canopy.castShadow = true;
+  spinner.add(canopy);
+
+  const canopyRim = new THREE.Mesh(new THREE.TorusGeometry(3.48, 0.12, 8, 24), goldMat);
+  canopyRim.rotation.x = Math.PI / 2;
+  canopyRim.position.y = 3.65;
+  spinner.add(canopyRim);
+
+  const topFinial = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), goldMat);
+  topFinial.position.y = 5.4;
+  spinner.add(topFinial);
+
+  // Signboard facing left (-X) toward plaza
+  const sign = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.8, 0.85),
+    new THREE.MeshBasicMaterial({ map: makeSignTexture('🎠 ม้าหมุนหรรษา', '#701a75', '#fde047'), side: THREE.DoubleSide })
+  );
+  sign.position.set(-2.5, 4.15, 0);
+  sign.rotation.y = -Math.PI / 2;
+  group.add(sign);
+
+  // 6 Cute Carousel Horses on golden poles
+  const horseColors = [0xffffff, 0xfbcfe8, 0x38bdf8, 0xfde047, 0x4ade80, 0xc084fc];
+  const horses = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI * 2) / 6;
+    const rx = Math.cos(a) * 2.25;
+    const rz = Math.sin(a) * 2.25;
+
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.3, 8), goldMat);
+    pole.position.set(rx, 2.0, rz);
+    spinner.add(pole);
+
+    const horse = new THREE.Group();
+    horse.position.set(rx, 1.25, rz);
+    // Face tangent direction around circle
+    horse.rotation.y = -a;
+
+    const hMat = new THREE.MeshStandardMaterial({ color: horseColors[i], roughness: 0.45 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.95), hMat);
+    body.castShadow = true;
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.45, 0.28), hMat);
+    neck.position.set(0, 0.34, 0.34);
+    neck.rotation.x = 0.25;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.38), hMat);
+    head.position.set(0, 0.56, 0.52);
+    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.42), pinkMat);
+    saddle.position.set(0, 0.24, 0);
+    horse.add(body, neck, head, saddle);
+
+    spinner.add(horse);
+    horses.push({ group: horse, phase: i * 1.05 });
+  }
+
+  return { group, spinner, horses };
+}
+
 export function TempleFairWorld({
   progress,
   isMuted,
@@ -405,7 +517,8 @@ export function TempleFairWorld({
   const mountRef = useRef(null);
   const minimapRef = useRef(null);
 
-  const [nearbyBooth, setNearbyBooth] = useState(null);
+  const [nearbyAttraction, setNearbyAttraction] = useState(null);
+  const [ridingMode, setRidingMode] = useState(null); // null | 'ferris' | 'carousel'
   const [showQuickMap, setShowQuickMap] = useState(false);
   const [showWalkHint, setShowWalkHint] = useState(true);
   const [snackCooldowns, setSnackCooldowns] = useState({});
@@ -421,6 +534,7 @@ export function TempleFairWorld({
 
   const keysRef = useRef({});
   const nearbyRef = useRef(null);
+  const ridingRef = useRef(null);
   const snackCooldownRef = useRef(snackCooldowns);
   snackCooldownRef.current = snackCooldowns;
 
@@ -437,46 +551,76 @@ export function TempleFairWorld({
     setFloatingNotice(msg);
     setTimeout(() => {
       setFloatingNotice((cur) => (cur === msg ? '' : cur));
-    }, 1700);
+    }, 1800);
   }, []);
 
-  const handleBoothAction = useCallback(
-    (booth) => {
-      if (!booth) return;
+  const exitRide = useCallback(() => {
+    const mode = ridingRef.current;
+    if (!mode) return;
+    sound.unlock();
+    sound.playClick();
+    const ride = RIDES.find((r) => r.id === mode);
+    if (ride) {
+      worldStateRef.current.px = ride.triggerX;
+      worldStateRef.current.pz = ride.triggerZ;
+      if (playerPosRef) {
+        playerPosRef.current = { x: ride.triggerX, z: ride.triggerZ };
+      }
+    }
+    ridingRef.current = null;
+    setRidingMode(null);
+  }, [playerPosRef]);
+
+  const handleAction = useCallback(
+    (item) => {
+      if (ridingRef.current) {
+        exitRide();
+        return;
+      }
+      if (!item) return;
       sound.unlock();
-      if (booth.type === 'game') {
+
+      if (item.type === 'game') {
         sound.playClick();
-        onEnterGame(booth.id);
-      } else if (booth.type === 'prizes') {
+        onEnterGame(item.id);
+      } else if (item.type === 'prizes') {
         sound.playClick();
         onOpenPrizes();
-      } else if (booth.type === 'snack') {
+      } else if (item.type === 'ride') {
+        sound.playPopupChime();
+        ridingRef.current = item.id;
+        setRidingMode(item.id);
+        setShowWalkHint(false);
+        showNotice(item.id === 'ferris' ? '🎡 ชมวิวบนชิงช้าสวรรค์เลย!' : '🎠 นั่งม้าหมุนแสนสนุก!');
+      } else if (item.type === 'snack') {
         const now = Date.now();
-        const readyAt = snackCooldownRef.current[booth.id] || 0;
+        const readyAt = snackCooldownRef.current[item.id] || 0;
         if (now < readyAt) {
           sound.playClick();
           showNotice('เพิ่งกินไปเมื่อกี้เอง อิ่มแล้ว!');
           return;
         }
         sound.playPopupChime();
-        setSnackCooldowns((prev) => ({ ...prev, [booth.id]: now + 15000 }));
+        setSnackCooldowns((prev) => ({ ...prev, [item.id]: now + 15000 }));
         onEarnBonusTickets(5);
-        showNotice(booth.rewardText);
+        showNotice(item.rewardText);
       }
     },
-    [onEnterGame, onOpenPrizes, onEarnBonusTickets, showNotice]
+    [onEnterGame, onOpenPrizes, onEarnBonusTickets, showNotice, exitRide]
   );
 
-  const warpToBooth = useCallback(
-    (booth) => {
+  const warpToAttraction = useCallback(
+    (item) => {
       sound.unlock();
       sound.playClick();
-      worldStateRef.current.px = booth.triggerX;
-      worldStateRef.current.pz = booth.triggerZ;
+      ridingRef.current = null;
+      setRidingMode(null);
+      worldStateRef.current.px = item.triggerX;
+      worldStateRef.current.pz = item.triggerZ;
       worldStateRef.current.angle = Math.PI;
       cameraYawRef.current = 0;
       if (playerPosRef) {
-        playerPosRef.current = { x: booth.triggerX, z: booth.triggerZ };
+        playerPosRef.current = { x: item.triggerX, z: item.triggerZ };
       }
       setShowQuickMap(false);
       setShowWalkHint(false);
@@ -488,9 +632,11 @@ export function TempleFairWorld({
   useEffect(() => {
     const onKeyDown = (e) => {
       keysRef.current[e.key.toLowerCase()] = true;
-      if ((e.key === ' ' || e.key === 'Enter') && nearbyRef.current) {
-        e.preventDefault();
-        handleBoothAction(nearbyRef.current);
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (ridingRef.current || nearbyRef.current) {
+          e.preventDefault();
+          handleAction(nearbyRef.current);
+        }
       }
     };
     const onKeyUp = (e) => {
@@ -502,7 +648,7 @@ export function TempleFairWorld({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [handleBoothAction]);
+  }, [handleAction]);
 
   // Three.js 3D World Setup & Render Loop
   useEffect(() => {
@@ -520,11 +666,10 @@ export function TempleFairWorld({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x230f42);
-    scene.fog = new THREE.FogExp2(0x230f42, 0.017);
+    scene.fog = new THREE.FogExp2(0x230f42, 0.015);
 
-    const camera = new THREE.PerspectiveCamera(52, 1, 0.5, 130);
+    const camera = new THREE.PerspectiveCamera(52, 1, 0.4, 130);
 
-    // ResizeObserver
     const resize = () => {
       const rect = container.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
@@ -537,8 +682,7 @@ export function TempleFairWorld({
     resize();
 
     // Lighting
-    const hemi = new THREE.HemisphereLight(0xc084fc, 0x3b1d5e, 0.85);
-    scene.add(hemi);
+    scene.add(new THREE.HemisphereLight(0xc084fc, 0x3b1d5e, 0.88));
 
     const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
     dirLight.position.set(16, 28, 18);
@@ -583,20 +727,23 @@ export function TempleFairWorld({
     plaza.receiveShadow = true;
     scene.add(plaza);
 
-    // Walkways (Cross & North Promenade)
+    // Walkways
     const pathMat = new THREE.MeshStandardMaterial({ color: 0x5b3c82, roughness: 0.82 });
     const northPath = new THREE.Mesh(new THREE.BoxGeometry(30, 0.1, 3.6), pathMat);
     northPath.position.set(0, 0.04, -6.5);
     northPath.receiveShadow = true;
     const southPath = new THREE.Mesh(new THREE.BoxGeometry(28, 0.1, 3.6), pathMat);
-    southPath.position.set(0, 0.04, 8.6);
+    southPath.position.set(0, 0.04, 9.8);
     southPath.receiveShadow = true;
     const centerPath = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.1, 44), pathMat);
     centerPath.position.set(0, 0.04, 5);
     centerPath.receiveShadow = true;
-    scene.add(northPath, southPath, centerPath);
+    const carouselPath = new THREE.Mesh(new THREE.BoxGeometry(10, 0.1, 3.4), pathMat);
+    carouselPath.position.set(5, 0.04, -0.5);
+    carouselPath.receiveShadow = true;
+    scene.add(northPath, southPath, centerPath, carouselPath);
 
-    // Central Thai Pavilion (ศาลาโคมกลางลานวัด)
+    // Central Thai Pavilion
     const pav = new THREE.Group();
     const pavBase = new THREE.Mesh(
       new THREE.CylinderGeometry(2.6, 2.9, 0.4, 8),
@@ -631,11 +778,10 @@ export function TempleFairWorld({
     pav.add(roof1, roof2, spire);
     scene.add(pav);
 
-    // Build all 5 Booths + Pulsing 3D Trigger Rings
+    // Booths & Trigger Rings
     const triggerRings = [];
-    BOOTHS.forEach((b) => {
-      scene.add(buildBoothMesh(b));
-
+    BOOTHS.forEach((b) => scene.add(buildBoothMesh(b)));
+    ALL_ATTRACTIONS.forEach((item) => {
       const tr = new THREE.Mesh(
         new THREE.RingGeometry(1.25, 1.65, 32),
         new THREE.MeshBasicMaterial({
@@ -646,12 +792,12 @@ export function TempleFairWorld({
         })
       );
       tr.rotation.x = -Math.PI / 2;
-      tr.position.set(b.triggerX, 0.11, b.triggerZ);
+      tr.position.set(item.triggerX, 0.11, item.triggerZ);
       scene.add(tr);
-      triggerRings.push({ mesh: tr, booth: b });
+      triggerRings.push({ mesh: tr, item });
     });
 
-    // Giant 3D Rotating Ferris Wheel at (0, 0, 16.5)
+    // Giant 3D Rotating Ferris Wheel (Rideable Cabin #0!)
     const fwGroup = new THREE.Group();
     fwGroup.position.set(0, 0, 16.5);
     const legGeo = new THREE.CylinderGeometry(0.18, 0.24, 9.6, 8);
@@ -670,8 +816,7 @@ export function TempleFairWorld({
 
     const wheelSpinner = new THREE.Group();
     wheelSpinner.position.set(0, 8.6, 0);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(6.2, 0.16, 8, 36), goldMat);
-    wheelSpinner.add(rim);
+    wheelSpinner.add(new THREE.Mesh(new THREE.TorusGeometry(6.2, 0.16, 8, 36), goldMat));
 
     const cabinColors = [0xef4444, 0x38bdf8, 0x22c55e, 0xec4899, 0xf97316, 0xa855f7, 0xfacc15, 0x14b8a6];
     const cabins = [];
@@ -682,18 +827,24 @@ export function TempleFairWorld({
       spoke.rotation.z = a - Math.PI / 2;
       wheelSpinner.add(spoke);
 
-      const cab = new THREE.Mesh(
-        new THREE.BoxGeometry(1.05, 0.95, 1.05),
+      const cab = new THREE.Group();
+      cab.position.set(Math.cos(a) * 6.2, Math.sin(a) * 6.2, 0);
+      const cabBox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 0.95, 1.15),
         new THREE.MeshStandardMaterial({ color: cabinColors[i], roughness: 0.4 })
       );
-      cab.position.set(Math.cos(a) * 6.2, Math.sin(a) * 6.2, 0);
+      cab.add(cabBox);
       wheelSpinner.add(cab);
       cabins.push(cab);
     }
     fwGroup.add(wheelSpinner);
     scene.add(fwGroup);
 
-    // Temple Entrance Archway (ซุ้มประตูวัด) at (0, 0, 24.5)
+    // 3D Rideable Carousel (ม้าหมุนหรรษา) at (12.5, 0, -0.5)
+    const carouselObj = buildCarouselMesh(12.5, -0.5);
+    scene.add(carouselObj.group);
+
+    // Temple Entrance Archway
     const gate = new THREE.Group();
     gate.position.set(0, 0, 24.5);
     [-3.4, 3.4].forEach((gx) => {
@@ -714,7 +865,7 @@ export function TempleFairWorld({
     gate.add(gateSign);
     scene.add(gate);
 
-    // Trees & Streetlamps around plaza
+    // Trees & Streetlamps
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
     const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
     [
@@ -748,7 +899,7 @@ export function TempleFairWorld({
       scene.add(pole, bulb);
     });
 
-    // Overhead 3D Bunting Flag Strings
+    // Overhead 3D Bunting Flags
     const flagColors = [0xef4444, 0xfacc15, 0x22c55e, 0x38bdf8, 0xec4899, 0xf97316];
     const flagGeo = new THREE.ConeGeometry(0.22, 0.45, 3);
     [
@@ -775,8 +926,8 @@ export function TempleFairWorld({
     const npcShirts = [0x38bdf8, 0xfb7185, 0x4ade80, 0xc084fc, 0xfb923c, 0x2dd4bf, 0xf472b6];
     const npcs = npcShirts.map((col, idx) => {
       const rig = buildCharacterMesh(col, idx % 2 === 0 ? 0x1e1b4b : 0x451a03, false);
-      const startX = -10 + (idx % 4) * 6.5;
-      const startZ = -3 + Math.floor(idx / 4) * 9;
+      const startX = -10 + (idx % 4) * 5.2;
+      const startZ = -4 + Math.floor(idx / 4) * 10;
       rig.group.position.set(startX, 0, startZ);
       scene.add(rig.group);
 
@@ -790,15 +941,15 @@ export function TempleFairWorld({
         chat,
         x: startX,
         z: startZ,
-        tx: (Math.random() - 0.5) * 20,
-        tz: (Math.random() - 0.5) * 16,
+        tx: (Math.random() - 0.5) * 18,
+        tz: -5 + Math.random() * 17,
         speed: 2.1 + (idx % 3) * 0.4,
         walkCycle: idx,
         chatTimer: 2 + idx,
       };
     });
 
-    // Touch-drag on upper 3D viewport to orbit camera yaw gently
+    // Touch-drag on 3D viewport to orbit camera yaw
     const orbitDrag = { active: false, pointerId: null, lastX: 0 };
     const onCanvasDown = (e) => {
       sound.unlock();
@@ -856,26 +1007,23 @@ export function TempleFairWorld({
       mctx.fillStyle = 'rgba(30, 11, 54, 0.9)';
       mctx.fillRect(0, 0, size, size);
 
-      // Roads
       mctx.fillStyle = 'rgba(139, 92, 246, 0.45)';
       const np = toMap(-15, -8.3);
       mctx.fillRect(np.x, np.y, 30 * scale, 3.6 * scale);
       const cp = toMap(-2.1, -17);
       mctx.fillRect(cp.x, cp.y, 4.2 * scale, 44 * scale);
 
-      // Booth dots
-      BOOTHS.forEach((b) => {
-        const p = toMap(b.x, b.z);
-        mctx.fillStyle = b.color;
+      ALL_ATTRACTIONS.forEach((item) => {
+        const p = toMap(item.x, item.z);
+        mctx.fillStyle = item.color;
         mctx.beginPath();
-        mctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+        mctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
         mctx.fill();
         mctx.strokeStyle = '#fff';
         mctx.lineWidth = 1.2;
         mctx.stroke();
       });
 
-      // Player arrow
       const pp = toMap(worldStateRef.current.px, worldStateRef.current.pz);
       mctx.save();
       mctx.translate(pp.x, pp.y);
@@ -897,6 +1045,7 @@ export function TempleFairWorld({
     let lastTs = performance.now();
     const camPos = new THREE.Vector3(0, 9.5, 19);
     const camTarget = new THREE.Vector3(0, 1.4, 7.5);
+    const tempWorldPos = new THREE.Vector3();
 
     const animate = (ts) => {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
@@ -909,78 +1058,145 @@ export function TempleFairWorld({
         c.rotation.z = -wheelSpinner.rotation.z;
       });
 
+      // Spin 3D Carousel & bob horses up and down
+      carouselObj.spinner.rotation.y = tSec * 0.75;
+      carouselObj.horses.forEach((h) => {
+        h.group.position.y = 1.28 + Math.sin(tSec * 3.4 + h.phase) * 0.32;
+      });
+
       // Pulse trigger rings
-      triggerRings.forEach(({ mesh, booth }) => {
-        const isNear = nearbyRef.current?.id === booth.id;
+      triggerRings.forEach(({ mesh, item }) => {
+        const isNear = nearbyRef.current?.id === item.id;
         const s = isNear ? 1.15 + Math.sin(tSec * 6) * 0.08 : 0.95 + Math.sin(tSec * 3.5) * 0.06;
         mesh.scale.set(s, s, 1);
         mesh.material.color.setHex(isNear ? 0x4ade80 : 0xfde047);
       });
 
-      // Player movement relative to cameraYawRef
-      let ix = joystickRef.current.dx;
-      let iy = joystickRef.current.dy;
-      const keys = keysRef.current;
-      if (keys['arrowleft'] || keys['a']) ix -= 1;
-      if (keys['arrowright'] || keys['d']) ix += 1;
-      if (keys['arrowup'] || keys['w']) iy -= 1;
-      if (keys['arrowdown'] || keys['s']) iy += 1;
-
-      const mag = Math.hypot(ix, iy);
       const ws = worldStateRef.current;
+      const riding = ridingRef.current;
 
-      if (mag > 0.08) {
-        const clamped = Math.min(1, mag);
-        const nx = ix / mag;
-        const ny = iy / mag;
+      if (riding === 'ferris') {
+        // Seat player inside Cabin #0 of the Ferris wheel!
+        cabins[0].getWorldPosition(tempWorldPos);
+        ws.px = tempWorldPos.x;
+        ws.pz = tempWorldPos.z;
+        playerRig.group.position.set(tempWorldPos.x, tempWorldPos.y - 0.55, tempWorldPos.z);
+        playerRig.group.rotation.y = Math.PI;
+        if (playerRig.ring) playerRig.ring.visible = false;
+        playerRig.legL.rotation.x = -1.1;
+        playerRig.legR.rotation.x = -1.1;
+        playerRig.armL.rotation.x = -0.4;
+        playerRig.armR.rotation.x = -0.4;
+
         const yaw = cameraYawRef.current;
-        const worldDx = nx * Math.cos(yaw) + ny * Math.sin(yaw);
-        const worldDz = -nx * Math.sin(yaw) + ny * Math.cos(yaw);
-
-        const next = resolveCollisions(
-          ws.px + worldDx * PLAYER_SPEED * clamped * dt,
-          ws.pz + worldDz * PLAYER_SPEED * clamped * dt
+        const desiredCam = new THREE.Vector3(
+          tempWorldPos.x + Math.sin(yaw) * 6.5,
+          tempWorldPos.y + 1.8,
+          tempWorldPos.z - Math.cos(yaw) * 6.5
         );
-        ws.px = next.x;
-        ws.pz = next.z;
-        ws.angle = Math.atan2(worldDx, worldDz);
-        ws.walkCycle += dt * 11 * clamped;
-        ws.stepTimer += dt * clamped;
-        if (ws.stepTimer >= 0.34) {
-          ws.stepTimer = 0;
-          sound.playFootstep();
-        }
-        if (playerPosRef) {
-          playerPosRef.current = { x: ws.px, z: ws.pz };
-        }
-        setShowWalkHint(false);
+        const desiredTarget = new THREE.Vector3(tempWorldPos.x, tempWorldPos.y + 0.5, tempWorldPos.z - 4);
+        camPos.lerp(desiredCam, 0.14);
+        camTarget.lerp(desiredTarget, 0.14);
+      } else if (riding === 'carousel') {
+        // Seat player on Horse #0 of the Carousel!
+        const horse0 = carouselObj.horses[0].group;
+        horse0.getWorldPosition(tempWorldPos);
+        ws.px = tempWorldPos.x;
+        ws.pz = tempWorldPos.z;
+        playerRig.group.position.set(tempWorldPos.x, tempWorldPos.y - 0.18, tempWorldPos.z);
+        playerRig.group.rotation.y = carouselObj.spinner.rotation.y;
+        if (playerRig.ring) playerRig.ring.visible = false;
+        playerRig.legL.rotation.x = -0.7;
+        playerRig.legR.rotation.x = -0.7;
+        playerRig.armL.rotation.x = -0.8;
+        playerRig.armR.rotation.x = -0.8;
 
-        const swing = Math.sin(ws.walkCycle) * 0.65;
-        playerRig.legL.rotation.x = swing;
-        playerRig.legR.rotation.x = -swing;
-        playerRig.armL.rotation.x = -swing * 0.7;
-        playerRig.armR.rotation.x = swing * 0.7;
+        const yaw = cameraYawRef.current;
+        const desiredCam = new THREE.Vector3(
+          12.5 + Math.sin(yaw) * 9.0,
+          4.8,
+          -0.5 + Math.cos(yaw) * 9.0
+        );
+        const desiredTarget = new THREE.Vector3(tempWorldPos.x, tempWorldPos.y + 0.7, tempWorldPos.z);
+        camPos.lerp(desiredCam, 0.12);
+        camTarget.lerp(desiredTarget, 0.14);
       } else {
-        playerRig.legL.rotation.x *= 0.8;
-        playerRig.legR.rotation.x *= 0.8;
-        playerRig.armL.rotation.x *= 0.8;
-        playerRig.armR.rotation.x *= 0.8;
+        // Normal GTA Walking Mode
+        if (playerRig.ring) playerRig.ring.visible = true;
+        let ix = joystickRef.current.dx;
+        let iy = joystickRef.current.dy;
+        const keys = keysRef.current;
+        if (keys['arrowleft'] || keys['a']) ix -= 1;
+        if (keys['arrowright'] || keys['d']) ix += 1;
+        if (keys['arrowup'] || keys['w']) iy -= 1;
+        if (keys['arrowdown'] || keys['s']) iy += 1;
+
+        const mag = Math.hypot(ix, iy);
+        if (mag > 0.08) {
+          const clamped = Math.min(1, mag);
+          const nx = ix / mag;
+          const ny = iy / mag;
+          const yaw = cameraYawRef.current;
+          const worldDx = nx * Math.cos(yaw) + ny * Math.sin(yaw);
+          const worldDz = -nx * Math.sin(yaw) + ny * Math.cos(yaw);
+
+          const next = resolveCollisions(
+            ws.px + worldDx * PLAYER_SPEED * clamped * dt,
+            ws.pz + worldDz * PLAYER_SPEED * clamped * dt
+          );
+          ws.px = next.x;
+          ws.pz = next.z;
+          ws.angle = Math.atan2(worldDx, worldDz);
+          ws.walkCycle += dt * 11 * clamped;
+          ws.stepTimer += dt * clamped;
+          if (ws.stepTimer >= 0.34) {
+            ws.stepTimer = 0;
+            sound.playFootstep();
+          }
+          if (playerPosRef) {
+            playerPosRef.current = { x: ws.px, z: ws.pz };
+          }
+          setShowWalkHint(false);
+
+          const swing = Math.sin(ws.walkCycle) * 0.65;
+          playerRig.legL.rotation.x = swing;
+          playerRig.legR.rotation.x = -swing;
+          playerRig.armL.rotation.x = -swing * 0.7;
+          playerRig.armR.rotation.x = swing * 0.7;
+        } else {
+          playerRig.legL.rotation.x *= 0.8;
+          playerRig.legR.rotation.x *= 0.8;
+          playerRig.armL.rotation.x *= 0.8;
+          playerRig.armR.rotation.x *= 0.8;
+        }
+
+        playerRig.group.position.set(ws.px, 0, ws.pz);
+        playerRig.group.rotation.y = ws.angle;
+
+        const yaw = cameraYawRef.current;
+        const desiredCam = new THREE.Vector3(
+          ws.px + Math.sin(yaw) * 10.5,
+          8.2,
+          ws.pz + Math.cos(yaw) * 10.5
+        );
+        const desiredTarget = new THREE.Vector3(ws.px, 1.5, ws.pz);
+        camPos.lerp(desiredCam, 0.12);
+        camTarget.lerp(desiredTarget, 0.16);
       }
 
-      playerRig.group.position.set(ws.px, 0, ws.pz);
-      playerRig.group.rotation.y = ws.angle;
-
-      // Nearby booth check
+      // Nearby attraction check
       let found = null;
-      for (const b of BOOTHS) {
-        if (Math.hypot(ws.px - b.triggerX, ws.pz - b.triggerZ) <= b.triggerR) {
-          found = b;
-          break;
+      if (!riding) {
+        for (const item of ALL_ATTRACTIONS) {
+          if (Math.hypot(ws.px - item.triggerX, ws.pz - item.triggerZ) <= item.triggerR) {
+            found = item;
+            break;
+          }
         }
       }
       if ((found?.id || null) !== (nearbyRef.current?.id || null)) {
         nearbyRef.current = found;
-        setNearbyBooth(found);
+        setNearbyAttraction(found);
       }
 
       // Update 3D NPCs
@@ -989,8 +1205,8 @@ export function TempleFairWorld({
         const dz = npc.tz - npc.z;
         const dist = Math.hypot(dx, dz);
         if (dist < 0.8) {
-          npc.tx = (Math.random() - 0.5) * 22;
-          npc.tz = -5 + Math.random() * 18;
+          npc.tx = (Math.random() - 0.5) * 18;
+          npc.tz = -5 + Math.random() * 17;
         } else {
           npc.x += (dx / dist) * npc.speed * dt;
           npc.z += (dz / dist) * npc.speed * dt;
@@ -1010,16 +1226,6 @@ export function TempleFairWorld({
         }
       });
 
-      // Smooth GTA Third-Person Follow Camera
-      const yaw = cameraYawRef.current;
-      const desiredCam = new THREE.Vector3(
-        ws.px + Math.sin(yaw) * 10.5,
-        8.2,
-        ws.pz + Math.cos(yaw) * 10.5
-      );
-      const desiredTarget = new THREE.Vector3(ws.px, 1.5, ws.pz);
-      camPos.lerp(desiredCam, 0.12);
-      camTarget.lerp(desiredTarget, 0.16);
       camera.position.copy(camPos);
       camera.lookAt(camTarget);
 
@@ -1093,6 +1299,8 @@ export function TempleFairWorld({
     </div>
   `;
 
+  const activeRideInfo = ridingMode ? RIDES.find((r) => r.id === ridingMode) : null;
+
   return html`
     <div className="relative z-10 flex-1 flex flex-col min-h-0">
       <${TopBar}
@@ -1138,9 +1346,9 @@ export function TempleFairWorld({
           </div>
         `}
 
-        <!-- Gentle Walk Hint -->
         ${showWalkHint &&
         !floatingNotice &&
+        !ridingMode &&
         html`
           <div className="pointer-events-none absolute top-28 inset-x-4 flex justify-center">
             <div className="bg-purple-950/85 border-2 border-amber-300 text-amber-200 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-lg text-center animate-bounce">
@@ -1149,39 +1357,52 @@ export function TempleFairWorld({
           </div>
         `}
 
-        <!-- Virtual Analog Joystick (Bottom Left) -->
-        <div
-          onPointerDown=${onJoyDown}
-          onPointerMove=${onJoyMove}
-          onPointerUp=${onJoyUp}
-          onPointerCancel=${onJoyUp}
-          className="absolute bottom-5 left-4 w-28 h-28 rounded-full bg-purple-950/55 border-4 border-amber-300/75 backdrop-blur-sm shadow-2xl flex items-center justify-center touch-none"
-        >
+        <!-- Virtual Analog Joystick (Hidden while riding) -->
+        ${!ridingMode &&
+        html`
           <div
-            className=${`w-12 h-12 rounded-full border-2 border-white shadow-lg transition-colors ${
-              knobPos.active ? 'bg-amber-400' : 'bg-amber-300/90'
-            }`}
-            style=${{
-              transform: `translate(${knobPos.x}px, ${knobPos.y}px)`,
-            }}
-          />
-        </div>
+            onPointerDown=${onJoyDown}
+            onPointerMove=${onJoyMove}
+            onPointerUp=${onJoyUp}
+            onPointerCancel=${onJoyUp}
+            className="absolute bottom-5 left-4 w-28 h-28 rounded-full bg-purple-950/55 border-4 border-amber-300/75 backdrop-blur-sm shadow-2xl flex items-center justify-center touch-none"
+          >
+            <div
+              className=${`w-12 h-12 rounded-full border-2 border-white shadow-lg transition-colors ${
+                knobPos.active ? 'bg-amber-400' : 'bg-amber-300/90'
+              }`}
+              style=${{
+                transform: `translate(${knobPos.x}px, ${knobPos.y}px)`,
+              }}
+            />
+          </div>
+        `}
 
         <!-- Context Action Button (Bottom Right) -->
         <div className="absolute bottom-6 right-4 flex flex-col items-end gap-2">
-          ${nearbyBooth
+          ${activeRideInfo
             ? html`
                 <button
                   type="button"
-                  onClick=${() => handleBoothAction(nearbyBooth)}
+                  onClick=${exitRide}
+                  className="btn-chunky px-5 py-4 rounded-3xl bg-gradient-to-b from-rose-400 to-red-500 border-4 border-white border-b-[7px] border-b-rose-800 text-white font-display text-lg font-extrabold shadow-2xl"
+                >
+                  ${activeRideInfo.exitLabel}
+                </button>
+              `
+            : nearbyAttraction
+            ? html`
+                <button
+                  type="button"
+                  onClick=${() => handleAction(nearbyAttraction)}
                   className="btn-chunky px-5 py-4 rounded-3xl bg-gradient-to-b from-emerald-400 to-green-500 border-4 border-white border-b-[7px] border-b-emerald-700 text-white font-display text-lg font-extrabold shadow-2xl animate-bounce"
                 >
-                  ${nearbyBooth.actionLabel}
+                  ${nearbyAttraction.actionLabel}
                 </button>
               `
             : html`
                 <div className="pointer-events-none px-4 py-3 rounded-3xl bg-purple-950/70 border-2 border-purple-400/50 text-purple-200 text-xs font-bold text-center shadow">
-                  เดินเข้าวงแสงสีทอง<br />เพื่อเล่นซุ้มเกม!
+                  เดินเข้าวงแสงสีทอง<br />เพื่อเล่นซุ้มหรือขึ้นเครื่องเล่น!
                 </div>
               `}
         </div>
@@ -1190,24 +1411,24 @@ export function TempleFairWorld({
         ${showQuickMap &&
         html`
           <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-purple-950/80 backdrop-blur-sm">
-            <div className="w-full max-w-[350px] rounded-[2rem] bg-gradient-to-b from-amber-50 to-orange-100 border-4 border-amber-400 shadow-2xl p-4 animate-pop-in">
+            <div className="w-full max-w-[350px] rounded-[2rem] bg-gradient-to-b from-amber-50 to-orange-100 border-4 border-amber-400 shadow-2xl p-4 animate-pop-in max-h-[82dvh] overflow-y-auto">
               <h3 className="font-display text-xl font-extrabold text-purple-950 text-center">
                 🗺️ แผนที่งานวัด 3D
               </h3>
-              <p className="text-xs font-bold text-amber-800 text-center mt-0.5 mb-3">
-                แตะซุ้มที่อยากวาร์ปไปได้เลย!
+              <p className="text-xs font-bold text-amber-800 text-center mt-0.5 mb-2.5">
+                แตะซุ้มหรือเครื่องเล่นที่อยากไปได้เลย!
               </p>
-              <div className="flex flex-col gap-2">
-                ${BOOTHS.map(
-                  (b) => html`
+              <div className="flex flex-col gap-1.5">
+                ${ALL_ATTRACTIONS.map(
+                  (item) => html`
                     <button
-                      key=${b.id}
+                      key=${item.id}
                       type="button"
-                      onClick=${() => warpToBooth(b)}
-                      className="btn-chunky w-full px-3.5 py-2.5 rounded-2xl bg-white border-2 border-amber-300 border-b-4 border-b-amber-500 flex items-center justify-between text-left shadow-sm"
+                      onClick=${() => warpToAttraction(item)}
+                      className="btn-chunky w-full px-3.5 py-2 rounded-2xl bg-white border-2 border-amber-300 border-b-4 border-b-amber-500 flex items-center justify-between text-left shadow-sm"
                     >
                       <span className="font-display font-extrabold text-purple-950 text-sm">
-                        ${b.icon} ${b.title}
+                        ${item.icon} ${item.title}
                       </span>
                       <span className="text-xs font-extrabold text-orange-600">เดินไป →</span>
                     </button>
