@@ -1,9 +1,10 @@
-const CACHE_NAME = 'temple-fair-v9';
+const CACHE_NAME = 'temple-fair-v10';
 const LOCAL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './assets/icon.svg',
+  './assets/toey-khong.mp3',
   './src/main.js',
   './src/App.js',
   './src/utils/audio.js',

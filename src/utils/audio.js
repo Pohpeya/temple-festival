@@ -9,6 +9,8 @@ class SoundManager {
     this.ctx = null;
     this.muted = getSavedSoundMuted();
     this.noiseBuffer = null;
+    this._stageAudio = null;
+    this._stageTimer = null;
   }
 
   _ensureContext() {
@@ -313,6 +315,26 @@ class SoundManager {
   }
 
   startStageMusic() {
+    if (this.muted) return;
+    if (typeof window !== 'undefined' && typeof Audio !== 'undefined') {
+      if (!this._stageAudio) {
+        this._stageAudio = new Audio('./assets/toey-khong.mp3');
+        this._stageAudio.loop = true;
+        this._stageAudio.volume = 0.65;
+      }
+      this._stageAudio.currentTime = 0;
+      const playPromise = this._stageAudio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          this._startSynthStageMusic();
+        });
+      }
+      return;
+    }
+    this._startSynthStageMusic();
+  }
+
+  _startSynthStageMusic() {
     if (this.muted || this._stageTimer) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
@@ -392,6 +414,10 @@ class SoundManager {
   }
 
   stopStageMusic() {
+    if (this._stageAudio) {
+      this._stageAudio.pause();
+      this._stageAudio.currentTime = 0;
+    }
     if (this._stageTimer) {
       clearInterval(this._stageTimer);
       this._stageTimer = null;
