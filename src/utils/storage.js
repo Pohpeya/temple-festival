@@ -69,6 +69,16 @@ export function recordRoundResult(gameKey, score, stars, tickets, prizeId) {
   return { progress: next, isNewBest, isNewPrize };
 }
 
+export function addBonusTickets(amount) {
+  const prev = loadProgress();
+  const next = {
+    ...prev,
+    totalTickets: prev.totalTickets + amount,
+  };
+  saveProgress(next);
+  return next;
+}
+
 export function getSavedSoundMuted() {
   try {
     return window.localStorage.getItem(SOUND_KEY) === 'true';

@@ -1,17 +1,19 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { html } from 'htm/react';
 import { TempleFairBackground } from './components/TempleFairBackground.js';
-import { TopBar } from './components/TopBar.js';
-import { MainMenu } from './components/MainMenu.js';
+import { TempleFairWorld } from './components/TempleFairWorld.js';
+import { PrizeModal } from './components/PrizeModal.js';
 import { RingTossGame } from './games/RingTossGame.js';
 import { BalloonDartsGame } from './games/BalloonDartsGame.js';
-import { loadProgress } from './utils/storage.js';
+import { loadProgress, addBonusTickets } from './utils/storage.js';
 import { sound } from './utils/audio.js';
 
 export function App() {
-  const [screen, setScreen] = useState('menu');
+  const [screen, setScreen] = useState('world');
+  const [showPrizes, setShowPrizes] = useState(false);
   const [progress, setProgress] = useState(() => loadProgress());
   const [isMuted, setIsMuted] = useState(() => sound.isMuted());
+  const playerPosRef = useRef({ x: 700, y: 770 });
 
   const handleToggleSound = useCallback(() => {
     sound.unlock();
@@ -29,32 +31,45 @@ export function App() {
   }, []);
 
   const handleGoHome = useCallback(() => {
-    setScreen('menu');
+    setScreen('world');
   }, []);
 
   const handleProgressUpdate = useCallback((nextProgress) => {
     setProgress(nextProgress);
   }, []);
 
+  const handleEarnBonusTickets = useCallback((amount) => {
+    const next = addBonusTickets(amount);
+    setProgress(next);
+  }, []);
+
   return html`
     <div className="h-[100dvh] w-full flex items-center justify-center bg-gradient-to-b from-[#17092b] to-[#2e1065] overflow-hidden">
       <!-- Mobile Portrait Container -->
       <div className="relative w-full max-w-[440px] h-[100dvh] flex flex-col overflow-hidden sm:rounded-[2.2rem] sm:h-[min(100dvh,860px)] sm:border-4 sm:border-amber-300/40 shadow-2xl">
-        <${TempleFairBackground} dimmed=${screen !== 'menu'} />
+        <${TempleFairBackground} dimmed=${screen !== 'world'} />
 
-        ${screen === 'menu' &&
+        ${screen === 'world' &&
         html`
-          <${TopBar}
-            showBack=${false}
+          <${TempleFairWorld}
+            progress=${progress}
             isMuted=${isMuted}
             onToggleSound=${handleToggleSound}
-            centerContent=${html`
-              <div className="px-3 py-1 rounded-full bg-purple-950/65 border border-amber-300/60 text-amber-200 text-xs font-bold tracking-wide">
-                🎪 ซุ้มเกมงานวัดไทย
-              </div>
-            `}
+            onEnterGame=${handleSelectGame}
+            onOpenPrizes=${() => setShowPrizes(true)}
+            onEarnBonusTickets=${handleEarnBonusTickets}
+            playerPosRef=${playerPosRef}
           />
-          <${MainMenu} progress=${progress} onSelectGame=${handleSelectGame} />
+          ${showPrizes &&
+          html`
+            <${PrizeModal}
+              progress=${progress}
+              onClose=${() => {
+                sound.playClick();
+                setShowPrizes(false);
+              }}
+            />
+          `}
         `}
 
         ${screen === 'ring-toss' &&

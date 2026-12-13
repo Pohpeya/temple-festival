@@ -1,4 +1,4 @@
-const CACHE_NAME = 'temple-fair-v1';
+const CACHE_NAME = 'temple-fair-v2';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const LOCAL_ASSETS = [
   './src/utils/storage.js',
   './src/data/prizes.js',
   './src/components/TempleFairBackground.js',
+  './src/components/TempleFairWorld.js',
+  './src/components/PrizeModal.js',
   './src/components/TopBar.js',
   './src/components/MainMenu.js',
   './src/components/ResultModal.js',

@@ -106,7 +106,7 @@ export function ResultModal({
             onClick=${onGoHome}
             className="btn-chunky w-full py-3 rounded-2xl bg-amber-300 border-b-[5px] border-amber-500 text-purple-950 font-display text-lg font-extrabold shadow"
           >
-            🏠 กลับหน้าหลัก
+            🚶 กลับไปเดินเที่ยวงานต่อ
           </button>
         </div>
       </div>
