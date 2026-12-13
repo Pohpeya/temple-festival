@@ -3,6 +3,14 @@ import { html } from 'htm/react';
 import * as THREE from 'three';
 import { TopBar } from './TopBar.js';
 import { sound } from '../utils/audio.js';
+import {
+  createCobblestoneTextures,
+  createAyutthayaBrickTextures,
+  createWoodTextures,
+  createRoofTileTexture,
+  createGlowSpriteTexture,
+  createNightSkyTexture,
+} from '../utils/textures3d.js';
 
 const WORLD_HALF = 32;
 const PLAYER_WALK_SPEED = 6.8;
@@ -309,11 +317,12 @@ function buildAyutthayaCharacter({
   const group = new THREE.Group();
   const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6c391, roughness: 0.7 });
 
-  // Torso (Traditional shirt or bare-shoulder with Sabai)
+  // Torso (Smooth rounded capsule/cylinder instead of sharp box)
   const torso = new THREE.Mesh(
-    new THREE.BoxGeometry(0.66, 0.72, 0.38),
-    new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.65 })
+    new THREE.CapsuleGeometry(0.27, 0.34, 6, 12),
+    new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.6 })
   );
+  torso.scale.set(1.12, 1, 0.72);
   torso.position.y = 1.08;
   torso.castShadow = true;
   group.add(torso);
@@ -321,25 +330,27 @@ function buildAyutthayaCharacter({
   // Diagonal Sabai silk sash OR Pha Khao Ma waist belt
   if (sabaiHex !== null) {
     const sabai = new THREE.Mesh(
-      new THREE.BoxGeometry(0.72, 0.22, 0.42),
-      new THREE.MeshStandardMaterial({ color: sabaiHex, roughness: 0.4, metalness: 0.15 })
+      new THREE.CylinderGeometry(0.31, 0.31, 0.16, 12),
+      new THREE.MeshStandardMaterial({ color: sabaiHex, roughness: 0.35, metalness: 0.2 })
     );
-    sabai.position.set(0, 1.15, 0);
+    sabai.scale.set(1.05, 1, 0.75);
+    sabai.position.set(0, 1.14, 0);
     sabai.rotation.z = 0.55;
     group.add(sabai);
   } else {
     const belt = new THREE.Mesh(
-      new THREE.BoxGeometry(0.7, 0.16, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 })
+      new THREE.CylinderGeometry(0.31, 0.31, 0.15, 12),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 })
     );
+    belt.scale.set(1.05, 1, 0.75);
     belt.position.y = 0.78;
     group.add(belt);
   }
 
   // Chong Kraben (โจงกระเบน) puffed waist/hip wrap
   const chong = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.38, 0.32, 0.46, 10),
-    new THREE.MeshStandardMaterial({ color: chongHex, roughness: 0.7 })
+    new THREE.CylinderGeometry(0.33, 0.28, 0.44, 14),
+    new THREE.MeshStandardMaterial({ color: chongHex, roughness: 0.68 })
   );
   chong.position.y = 0.62;
   chong.castShadow = true;
@@ -401,23 +412,22 @@ function buildAyutthayaCharacter({
     group.add(crop);
   }
 
-  // Arms
-  const armGeo = new THREE.BoxGeometry(0.19, 0.56, 0.19);
+  // Smooth Capsule Arms & Legs
+  const armGeo = new THREE.CapsuleGeometry(0.085, 0.36, 4, 8);
   const armL = new THREE.Mesh(armGeo, skinMat);
-  armL.position.set(-0.45, 1.06, 0);
+  armL.position.set(-0.42, 1.04, 0);
   armL.castShadow = true;
   const armR = new THREE.Mesh(armGeo, skinMat);
-  armR.position.set(0.45, 1.06, 0);
+  armR.position.set(0.42, 1.04, 0);
   armR.castShadow = true;
   group.add(armL, armR);
 
-  // Legs
-  const legGeo = new THREE.BoxGeometry(0.22, 0.52, 0.22);
+  const legGeo = new THREE.CapsuleGeometry(0.095, 0.32, 4, 8);
   const legL = new THREE.Mesh(legGeo, skinMat);
-  legL.position.set(-0.17, 0.26, 0);
+  legL.position.set(-0.16, 0.26, 0);
   legL.castShadow = true;
   const legR = new THREE.Mesh(legGeo, skinMat);
-  legR.position.set(0.17, 0.26, 0);
+  legR.position.set(0.16, 0.26, 0);
   legR.castShadow = true;
   group.add(legL, legR);
 
@@ -440,17 +450,17 @@ function buildAyutthayaCharacter({
   return { group, armL, armR, legL, legR, ring };
 }
 
-function buildBoothMesh(b) {
+function buildBoothMesh(b, woodTex) {
   const g = new THREE.Group();
   g.position.set(b.x, 0, b.z);
   g.rotation.y = b.rotY;
 
-  const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
-  const counterMat = new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.75 });
+  const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
+  const counterMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xd97706, roughness: 0.65 });
 
   const floor = new THREE.Mesh(
     new THREE.BoxGeometry(b.w, 0.22, b.d),
-    new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 })
+    new THREE.MeshStandardMaterial({ map: woodTex, color: 0x78350f, roughness: 0.85 })
   );
   floor.position.y = 0.11;
   floor.receiveShadow = true;
@@ -792,12 +802,38 @@ function buildMusicStageMesh(sx, sz) {
   return { group, speakers, band1, band2, spotA, spotB };
 }
 
-function buildAyutthayaTempleCity(scene) {
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 });
-  const roofRedMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.55 });
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.35 });
+function buildAyutthayaTempleCity(scene, brickTex, roofTex, glowTex) {
+  const brickMat = new THREE.MeshStandardMaterial({
+    map: brickTex.map,
+    bumpMap: brickTex.bumpMap,
+    bumpScale: 0.14,
+    roughness: 0.82,
+  });
+  const roofRedMat = new THREE.MeshStandardMaterial({
+    map: roofTex,
+    roughness: 0.55,
+  });
+  const goldMat = new THREE.MeshStandardMaterial({
+    color: 0xfacc15,
+    roughness: 0.28,
+    metalness: 0.65,
+  });
 
-  // Outer Ayutthaya Temple Chedis (เจดีย์ทรงระฆังสีทองเรืองแสง) at 4 corners
+  // Smooth LatheGeometry profile for authentic Ayutthaya Bell Chedi (เจดีย์ทรงระฆัง)
+  const chediPoints = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(2.3, 0.0),
+    new THREE.Vector2(2.1, 1.0),
+    new THREE.Vector2(1.55, 1.5),
+    new THREE.Vector2(1.45, 2.8),
+    new THREE.Vector2(0.95, 4.1),
+    new THREE.Vector2(0.55, 4.6),
+    new THREE.Vector2(0.62, 5.1),
+    new THREE.Vector2(0.28, 6.6),
+    new THREE.Vector2(0.03, 8.6),
+  ];
+  const chediLatheGeo = new THREE.LatheGeometry(chediPoints, 24);
+
   [
     [-25, -24],
     [25, -24],
@@ -806,19 +842,25 @@ function buildAyutthayaTempleCity(scene) {
   ].forEach(([cx, cz]) => {
     const chedi = new THREE.Group();
     chedi.position.set(cx, 0, cz);
-    const base = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.2, 5.2), wallMat);
-    base.position.y = 1.1;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.6, 5.6), brickMat);
+    base.position.y = 0.8;
     base.castShadow = true;
-    const bell = new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.2, 16), goldMat);
-    bell.position.y = 4.3;
+    base.receiveShadow = true;
+    const bell = new THREE.Mesh(chediLatheGeo, goldMat);
+    bell.position.y = 1.6;
     bell.castShadow = true;
-    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.45, 3.5, 12), goldMat);
-    spire.position.y = 7.6;
-    chedi.add(base, bell, spire);
+    chedi.add(base, bell);
+
+    // Warm golden uplight on each Chedi
+    const upLight = new THREE.PointLight(0xfbbf24, 3.0, 18);
+    upLight.position.set(0, 3.2, 0);
+    chedi.add(upLight);
+
     scene.add(chedi);
   });
 
-  // Traditional Ayutthaya Multi-tiered Temple Halls (วิหารหลังคาซ้อนชั้น) in background skyline
+  // Traditional Ayutthaya Multi-tiered Temple Halls (วิหารหลังคาซ้อนชั้น)
+  const plasterMat = new THREE.MeshStandardMaterial({ color: 0xf5ead2, roughness: 0.78 });
   [
     { x: -16, z: -26, rot: 0 },
     { x: 16, z: -26, rot: 0 },
@@ -828,30 +870,37 @@ function buildAyutthayaTempleCity(scene) {
     const hall = new THREE.Group();
     hall.position.set(t.x, 0, t.z);
     hall.rotation.y = t.rot;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 6.2), wallMat);
-    body.position.y = 2.1;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(10.8, 1.1, 6.8), brickMat);
+    base.position.y = 0.55;
+    base.receiveShadow = true;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(9.8, 3.6, 5.8), plasterMat);
+    body.position.y = 2.9;
     body.castShadow = true;
     const roof1 = new THREE.Mesh(new THREE.ConeGeometry(6.8, 3.2, 4), roofRedMat);
-    roof1.position.y = 5.6;
+    roof1.position.y = 6.1;
     roof1.rotation.y = Math.PI / 4;
     roof1.castShadow = true;
     const roof2 = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.4, 4), goldMat);
-    roof2.position.y = 7.2;
+    roof2.position.y = 7.7;
     roof2.rotation.y = Math.PI / 4;
-    hall.add(body, roof1, roof2);
+    hall.add(base, body, roof1, roof2);
     scene.add(hall);
   });
 
-  // Perimeter Ayutthaya Brick/White City Wall (กำแพงวัดรอบลาน)
-  const wallN = new THREE.Mesh(new THREE.BoxGeometry(56, 2.0, 0.8), wallMat);
-  wallN.position.set(0, 1.0, -28);
-  const wallW = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.0, 56), wallMat);
-  wallW.position.set(-28, 1.0, 0);
-  const wallE = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.0, 56), wallMat);
-  wallE.position.set(28, 1.0, 0);
+  // Perimeter Ayutthaya Weathered Brick Wall
+  const wallN = new THREE.Mesh(new THREE.BoxGeometry(56, 2.1, 0.9), brickMat);
+  wallN.position.set(0, 1.05, -28);
+  wallN.castShadow = true;
+  wallN.receiveShadow = true;
+  const wallW = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 56), brickMat);
+  wallW.position.set(-28, 1.05, 0);
+  wallW.castShadow = true;
+  const wallE = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 56), brickMat);
+  wallE.position.set(28, 1.05, 0);
+  wallE.castShadow = true;
   scene.add(wallN, wallW, wallE);
 
-  // Colorful Temple Fair Light Pools around Market & Attractions
+  // Glowing Thai Temple Fair Lanterns & Light Pools
   const lightColors = [0xfde047, 0x22d3ee, 0xec4899, 0x4ade80];
   [
     [-11, 3.8, -8, 0],
@@ -859,10 +908,27 @@ function buildAyutthayaTempleCity(scene) {
     [-18, 3.6, 0, 2],
     [18, 3.6, 0, 3],
     [0, 5.2, 16.5, 0],
+    [-6, 3.4, 6, 0],
+    [6, 3.4, 6, 2],
   ].forEach(([lx, ly, lz, ci]) => {
-    const pt = new THREE.PointLight(lightColors[ci], 2.0, 18);
+    const col = lightColors[ci];
+    const pt = new THREE.PointLight(col, 2.6, 20);
     pt.position.set(lx, ly, lz);
     scene.add(pt);
+
+    const halo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTex,
+        color: col,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    halo.position.set(lx, ly, lz);
+    halo.scale.set(2.8, 2.8, 1);
+    scene.add(halo);
   });
 }
 
@@ -1039,10 +1105,33 @@ export function TempleFairWorld({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x160b2e);
-    scene.fog = new THREE.FogExp2(0x160b2e, 0.013);
+    scene.background = new THREE.Color(0x0b061a);
+    scene.fog = new THREE.FogExp2(0x140a28, 0.011);
 
-    const camera = new THREE.PerspectiveCamera(52, 1, 0.4, 150);
+    const camera = new THREE.PerspectiveCamera(52, 1, 0.4, 165);
+
+    // Generate Realistic Procedural PBR Textures
+    const cobbleTex = createCobblestoneTextures(16, 16);
+    const pathCobbleTex = createCobblestoneTextures(8, 2);
+    const brickTex = createAyutthayaBrickTextures(6, 2);
+    const woodTex = createWoodTextures(2, 2);
+    const roofTex = createRoofTileTexture('#991b1b', 4, 4);
+    const glowTex = createGlowSpriteTexture();
+    const skyTex = createNightSkyTexture();
+
+    // Realistic Twilight/Midnight Sky Dome + Full Moon
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(95, 24, 18),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+    );
+    scene.add(skyDome);
+
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(2.6, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfef9c3, fog: false })
+    );
+    moon.position.set(-28, 36, -54);
+    scene.add(moon);
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
@@ -1055,13 +1144,14 @@ export function TempleFairWorld({
     observer.observe(container);
     resize();
 
-    // Lighting
-    scene.add(new THREE.HemisphereLight(0xa855f7, 0x2e1065, 0.78));
+    // Realistic Night Lighting + High-Res Soft Shadows
+    scene.add(new THREE.HemisphereLight(0x818cf8, 0x271410, 0.62));
 
-    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
-    dirLight.position.set(18, 30, 20);
+    const dirLight = new THREE.DirectionalLight(0xe0e7ff, 1.1);
+    dirLight.position.set(18, 32, 20);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.bias = -0.0005;
     dirLight.shadow.camera.near = 2;
     dirLight.shadow.camera.far = 90;
     const d = 32;
@@ -1071,23 +1161,14 @@ export function TempleFairWorld({
     dirLight.shadow.camera.bottom = -d;
     scene.add(dirLight);
 
-    const warmCenterLight = new THREE.PointLight(0xfde047, 2.5, 24);
+    const warmCenterLight = new THREE.PointLight(0xfde047, 3.0, 26);
     warmCenterLight.position.set(0, 4.5, 0);
     scene.add(warmCenterLight);
 
-    // Stars
-    const starPts = [];
-    for (let i = 0; i < 200; i++) {
-      starPts.push((Math.random() - 0.5) * 120, 18 + Math.random() * 28, (Math.random() - 0.5) * 120);
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfef08a, size: 0.34 })));
-
-    // Ground & Plaza
+    // Textured Ground & Cobblestone Temple Plaza
     const grass = new THREE.Mesh(
-      new THREE.PlaneGeometry(130, 130),
-      new THREE.MeshStandardMaterial({ color: 0x170e29, roughness: 0.95 })
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ color: 0x101814, roughness: 0.96 })
     );
     grass.rotation.x = -Math.PI / 2;
     grass.receiveShadow = true;
@@ -1095,14 +1176,26 @@ export function TempleFairWorld({
 
     const plaza = new THREE.Mesh(
       new THREE.BoxGeometry(56, 0.08, 56),
-      new THREE.MeshStandardMaterial({ color: 0x382357, roughness: 0.88 })
+      new THREE.MeshStandardMaterial({
+        map: cobbleTex.map,
+        bumpMap: cobbleTex.bumpMap,
+        bumpScale: 0.08,
+        roughness: 0.72,
+        metalness: 0.08,
+      })
     );
     plaza.position.y = 0.02;
     plaza.receiveShadow = true;
     scene.add(plaza);
 
-    // Walkways
-    const pathMat = new THREE.MeshStandardMaterial({ color: 0x56387d, roughness: 0.82 });
+    // Walkways (slightly lighter stone paving)
+    const pathMat = new THREE.MeshStandardMaterial({
+      map: pathCobbleTex.map,
+      bumpMap: pathCobbleTex.bumpMap,
+      bumpScale: 0.06,
+      color: 0xd6c7e8,
+      roughness: 0.65,
+    });
     const northPath = new THREE.Mesh(new THREE.BoxGeometry(36, 0.1, 3.6), pathMat);
     northPath.position.set(0, 0.04, -6.8);
     northPath.receiveShadow = true;
@@ -1118,7 +1211,7 @@ export function TempleFairWorld({
     scene.add(northPath, southPath, centerPath, midCrossPath);
 
     // Ayutthaya Temple City Skyline & Perimeter
-    buildAyutthayaTempleCity(scene);
+    buildAyutthayaTempleCity(scene, brickTex, roofTex, glowTex);
 
     // Central Thai Pavilion
     const pav = new THREE.Group();
@@ -1157,7 +1250,7 @@ export function TempleFairWorld({
 
     // Booths & Trigger Rings
     const triggerRings = [];
-    BOOTHS.forEach((b) => scene.add(buildBoothMesh(b)));
+    BOOTHS.forEach((b) => scene.add(buildBoothMesh(b, woodTex)));
     ALL_ATTRACTIONS.forEach((item) => {
       const tr = new THREE.Mesh(
         new THREE.RingGeometry(1.25, 1.65, 32),
