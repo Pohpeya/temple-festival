@@ -519,7 +519,6 @@ export function TempleFairWorld({
 
   const [nearbyAttraction, setNearbyAttraction] = useState(null);
   const [ridingMode, setRidingMode] = useState(null); // null | 'ferris' | 'carousel'
-  const [cameraMode, setCameraMode] = useState('third'); // 'third' | 'first'
   const [showQuickMap, setShowQuickMap] = useState(false);
   const [showWalkHint, setShowWalkHint] = useState(true);
   const [snackCooldowns, setSnackCooldowns] = useState({});
@@ -536,12 +535,10 @@ export function TempleFairWorld({
   const keysRef = useRef({});
   const nearbyRef = useRef(null);
   const ridingRef = useRef(null);
-  const cameraModeRef = useRef('third');
   const snackCooldownRef = useRef(snackCooldowns);
   snackCooldownRef.current = snackCooldowns;
 
   const cameraYawRef = useRef(0);
-  const cameraPitchRef = useRef(0);
   const worldStateRef = useRef({
     px: playerPosRef?.current?.x ?? 0,
     pz: playerPosRef?.current?.z ?? 7.5,
@@ -549,18 +546,6 @@ export function TempleFairWorld({
     walkCycle: 0,
     stepTimer: 0,
   });
-
-  const toggleCameraMode = useCallback(() => {
-    sound.unlock();
-    sound.playClick();
-    const next = cameraModeRef.current === 'third' ? 'first' : 'third';
-    cameraModeRef.current = next;
-    setCameraMode(next);
-    if (next === 'first') {
-      cameraYawRef.current = worldStateRef.current.angle + Math.PI;
-      cameraPitchRef.current = 0;
-    }
-  }, []);
 
   const showNotice = useCallback((msg) => {
     setFloatingNotice(msg);
@@ -964,25 +949,19 @@ export function TempleFairWorld({
       };
     });
 
-    // Touch-drag on 3D viewport to orbit camera yaw (and pitch in First-Person)
-    const orbitDrag = { active: false, pointerId: null, lastX: 0, lastY: 0 };
+    // Touch-drag on 3D viewport to orbit camera yaw
+    const orbitDrag = { active: false, pointerId: null, lastX: 0 };
     const onCanvasDown = (e) => {
       sound.unlock();
       orbitDrag.active = true;
       orbitDrag.pointerId = e.pointerId;
       orbitDrag.lastX = e.clientX;
-      orbitDrag.lastY = e.clientY;
     };
     const onCanvasMove = (e) => {
       if (!orbitDrag.active || orbitDrag.pointerId !== e.pointerId) return;
       const dx = e.clientX - orbitDrag.lastX;
-      const dy = e.clientY - orbitDrag.lastY;
       orbitDrag.lastX = e.clientX;
-      orbitDrag.lastY = e.clientY;
       cameraYawRef.current -= dx * 0.0055;
-      if (cameraModeRef.current === 'first') {
-        cameraPitchRef.current = Math.max(-0.45, Math.min(0.55, cameraPitchRef.current - dy * 0.0045));
-      }
     };
     const onCanvasUp = (e) => {
       if (orbitDrag.pointerId === e.pointerId) {
@@ -1095,8 +1074,6 @@ export function TempleFairWorld({
 
       const ws = worldStateRef.current;
       const riding = ridingRef.current;
-      const isFirst = cameraModeRef.current === 'first';
-      playerRig.group.visible = !isFirst;
 
       if (riding === 'ferris') {
         // Seat player inside Cabin #0 of the Ferris wheel!
@@ -1112,24 +1089,14 @@ export function TempleFairWorld({
         playerRig.armR.rotation.x = -0.4;
 
         const yaw = cameraYawRef.current;
-        const pitch = cameraPitchRef.current;
-        if (isFirst) {
-          camPos.set(tempWorldPos.x, tempWorldPos.y + 0.35, tempWorldPos.z);
-          camTarget.set(
-            tempWorldPos.x - Math.sin(yaw) * Math.cos(pitch) * 8,
-            tempWorldPos.y + 0.35 + Math.sin(pitch) * 8,
-            tempWorldPos.z - Math.cos(yaw) * Math.cos(pitch) * 8
-          );
-        } else {
-          const desiredCam = new THREE.Vector3(
-            tempWorldPos.x + Math.sin(yaw) * 6.5,
-            tempWorldPos.y + 1.8,
-            tempWorldPos.z - Math.cos(yaw) * 6.5
-          );
-          const desiredTarget = new THREE.Vector3(tempWorldPos.x, tempWorldPos.y + 0.5, tempWorldPos.z - 4);
-          camPos.lerp(desiredCam, 0.14);
-          camTarget.lerp(desiredTarget, 0.14);
-        }
+        const desiredCam = new THREE.Vector3(
+          tempWorldPos.x + Math.sin(yaw) * 14.0,
+          tempWorldPos.y + 4.0,
+          tempWorldPos.z + Math.cos(yaw) * 14.0
+        );
+        const desiredTarget = new THREE.Vector3(tempWorldPos.x, tempWorldPos.y + 0.8, tempWorldPos.z);
+        camPos.lerp(desiredCam, 0.12);
+        camTarget.lerp(desiredTarget, 0.14);
       } else if (riding === 'carousel') {
         // Seat player on Horse #0 of the Carousel!
         const horse0 = carouselObj.horses[0].group;
@@ -1145,28 +1112,17 @@ export function TempleFairWorld({
         playerRig.armR.rotation.x = -0.8;
 
         const yaw = cameraYawRef.current;
-        const pitch = cameraPitchRef.current;
-        if (isFirst) {
-          const lookYaw = yaw + carouselObj.spinner.rotation.y;
-          camPos.set(tempWorldPos.x, tempWorldPos.y + 1.25, tempWorldPos.z);
-          camTarget.set(
-            tempWorldPos.x - Math.sin(lookYaw) * Math.cos(pitch) * 8,
-            tempWorldPos.y + 1.25 + Math.sin(pitch) * 8,
-            tempWorldPos.z - Math.cos(lookYaw) * Math.cos(pitch) * 8
-          );
-        } else {
-          const desiredCam = new THREE.Vector3(
-            12.5 + Math.sin(yaw) * 9.0,
-            4.8,
-            -0.5 + Math.cos(yaw) * 9.0
-          );
-          const desiredTarget = new THREE.Vector3(tempWorldPos.x, tempWorldPos.y + 0.7, tempWorldPos.z);
-          camPos.lerp(desiredCam, 0.12);
-          camTarget.lerp(desiredTarget, 0.14);
-        }
+        const desiredCam = new THREE.Vector3(
+          12.5 + Math.sin(yaw) * 11.5,
+          6.2,
+          -0.5 + Math.cos(yaw) * 11.5
+        );
+        const desiredTarget = new THREE.Vector3(12.5, 2.0, -0.5);
+        camPos.lerp(desiredCam, 0.12);
+        camTarget.lerp(desiredTarget, 0.14);
       } else {
         // Normal GTA Walking Mode
-        if (playerRig.ring) playerRig.ring.visible = !isFirst;
+        if (playerRig.ring) playerRig.ring.visible = true;
         let ix = joystickRef.current.dx;
         let iy = joystickRef.current.dy;
         const keys = keysRef.current;
@@ -1175,10 +1131,8 @@ export function TempleFairWorld({
         if (keys['arrowup'] || keys['w']) iy -= 1;
         if (keys['arrowdown'] || keys['s']) iy += 1;
 
-        let isWalkingNow = false;
         const mag = Math.hypot(ix, iy);
         if (mag > 0.08) {
-          isWalkingNow = true;
           const clamped = Math.min(1, mag);
           const nx = ix / mag;
           const ny = iy / mag;
@@ -1220,26 +1174,14 @@ export function TempleFairWorld({
         playerRig.group.rotation.y = ws.angle;
 
         const yaw = cameraYawRef.current;
-        const pitch = cameraPitchRef.current;
-        if (isFirst) {
-          const bob = isWalkingNow ? Math.sin(ws.walkCycle * 2) * 0.045 : 0;
-          const eyeY = 1.78 + bob;
-          camPos.set(ws.px, eyeY, ws.pz);
-          camTarget.set(
-            ws.px - Math.sin(yaw) * Math.cos(pitch) * 8,
-            eyeY + Math.sin(pitch) * 8,
-            ws.pz - Math.cos(yaw) * Math.cos(pitch) * 8
-          );
-        } else {
-          const desiredCam = new THREE.Vector3(
-            ws.px + Math.sin(yaw) * 10.5,
-            8.2,
-            ws.pz + Math.cos(yaw) * 10.5
-          );
-          const desiredTarget = new THREE.Vector3(ws.px, 1.5, ws.pz);
-          camPos.lerp(desiredCam, 0.12);
-          camTarget.lerp(desiredTarget, 0.16);
-        }
+        const desiredCam = new THREE.Vector3(
+          ws.px + Math.sin(yaw) * 10.5,
+          8.2,
+          ws.pz + Math.cos(yaw) * 10.5
+        );
+        const desiredTarget = new THREE.Vector3(ws.px, 1.5, ws.pz);
+        camPos.lerp(desiredCam, 0.12);
+        camTarget.lerp(desiredTarget, 0.16);
       }
 
       // Nearby attraction check
@@ -1389,24 +1331,10 @@ export function TempleFairWorld({
           </div>
         </button>
 
-        <!-- Title Badge & Camera Mode Toggle (Top Right) -->
-        <div className="absolute top-2 right-3 flex flex-col items-end gap-1.5">
-          <div className="pointer-events-none bg-purple-950/80 border-2 border-amber-300/70 rounded-2xl px-3 py-1 text-right shadow-lg">
-            <div className="font-display text-sm font-extrabold text-amber-300 leading-tight">งานวัดหรรษา 3D</div>
-            <div className="text-[10px] font-bold text-pink-200">ปัดจอหมุนมุมกล้องได้!</div>
-          </div>
-
-          <button
-            type="button"
-            onClick=${toggleCameraMode}
-            className=${`btn-chunky px-3 py-1.5 rounded-2xl border-2 border-b-4 text-xs font-extrabold shadow-lg ${
-              cameraMode === 'first'
-                ? 'bg-sky-400 border-white border-b-sky-600 text-slate-950'
-                : 'bg-purple-900/90 border-amber-300 border-b-purple-950 text-amber-200'
-            }`}
-          >
-            ${cameraMode === 'first' ? '🎥 มุมมอง 3D (GTA)' : '👁️ มุมมองตาเรา'}
-          </button>
+        <!-- Title Badge (Top Right) -->
+        <div className="pointer-events-none absolute top-2 right-3 bg-purple-950/80 border-2 border-amber-300/70 rounded-2xl px-3 py-1 text-right shadow-lg">
+          <div className="font-display text-sm font-extrabold text-amber-300 leading-tight">งานวัดหรรษา 3D</div>
+          <div className="text-[10px] font-bold text-pink-200">ปัดจอหมุนมุมกล้องได้!</div>
         </div>
 
         ${floatingNotice &&
