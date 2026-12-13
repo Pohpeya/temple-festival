@@ -35,7 +35,9 @@ class SoundManager {
   setMuted(muted) {
     this.muted = Boolean(muted);
     saveSoundMuted(this.muted);
-    if (!this.muted) {
+    if (this.muted) {
+      this.stopStageMusic();
+    } else {
       this.unlock();
     }
     return this.muted;
@@ -308,6 +310,58 @@ class SoundManager {
       osc.start(t);
       osc.stop(t + 0.17);
     });
+  }
+
+  startStageMusic() {
+    if (this.muted || this._stageTimer) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    // Cheerful pentatonic Thai temple fair synth beat
+    const melody = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33];
+    let step = 0;
+    const playStep = () => {
+      if (this.muted) {
+        this.stopStageMusic();
+        return;
+      }
+      const c = this._ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const freq = melody[step % melody.length];
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.21);
+
+      if (step % 2 === 0) {
+        const bass = c.createOscillator();
+        const bg = c.createGain();
+        bass.type = 'sine';
+        bass.frequency.setValueAtTime(step % 4 === 0 ? 130.81 : 196.0, now);
+        bg.gain.setValueAtTime(0.11, now);
+        bg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        bass.connect(bg);
+        bg.connect(c.destination);
+        bass.start(now);
+        bass.stop(now + 0.19);
+      }
+      step += 1;
+    };
+    playStep();
+    this._stageTimer = window.setInterval(playStep, 230);
+  }
+
+  stopStageMusic() {
+    if (this._stageTimer) {
+      clearInterval(this._stageTimer);
+      this._stageTimer = null;
+    }
   }
 }
 

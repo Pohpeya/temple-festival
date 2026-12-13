@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { TopBar } from './TopBar.js';
 import { sound } from '../utils/audio.js';
 
-const WORLD_HALF = 28;
-const PLAYER_SPEED = 7.4;
+const WORLD_HALF = 32;
+const PLAYER_WALK_SPEED = 6.8;
+const PLAYER_RUN_SPEED = 11.2;
 const PLAYER_RADIUS = 0.65;
 
 const BOOTHS = [
@@ -15,12 +16,12 @@ const BOOTHS = [
     title: 'โยนห่วงเข้าขวด',
     actionLabel: '⭕ เล่นโยนห่วง!',
     x: -11,
-    z: -10,
+    z: -11,
     w: 6.4,
     d: 3.8,
-    rotY: 0.22,
+    rotY: 0.2,
     triggerX: -10.2,
-    triggerZ: -6.4,
+    triggerZ: -7.4,
     triggerR: 2.7,
     color: '#f97316',
     stripeA: 0xef4444,
@@ -33,12 +34,12 @@ const BOOTHS = [
     title: 'ปาลูกดอกป๊อปลูกโป่ง',
     actionLabel: '🎯 เล่นปาลูกดอก!',
     x: 11,
-    z: -10,
+    z: -11,
     w: 6.4,
     d: 3.8,
-    rotY: -0.22,
+    rotY: -0.2,
     triggerX: 10.2,
-    triggerZ: -6.4,
+    triggerZ: -7.4,
     triggerR: 2.7,
     color: '#0ea5e9',
     stripeA: 0x0284c7,
@@ -51,12 +52,12 @@ const BOOTHS = [
     title: 'ตู้โชว์ตุ๊กตารางวัล',
     actionLabel: '🧸 ดูตุ๊กตาของหนู',
     x: 0,
-    z: -14.5,
+    z: -15.5,
     w: 6.2,
     d: 3.4,
     rotY: 0,
     triggerX: 0,
-    triggerZ: -11.2,
+    triggerZ: -12.2,
     triggerR: 2.7,
     color: '#ec4899',
     stripeA: 0xdb2777,
@@ -68,15 +69,15 @@ const BOOTHS = [
     type: 'snack',
     title: 'ร้านสายไหมสีรุ้ง',
     actionLabel: '🍭 รับสายไหมฟรี!',
-    rewardText: 'หวานอร่อยจัง! +5 🎟️',
-    x: -12.5,
-    z: 8.5,
-    w: 5.2,
-    d: 3.4,
-    rotY: 0.45,
-    triggerX: -9.8,
-    triggerZ: 9.8,
-    triggerR: 2.6,
+    rewardText: 'สายไหมหวานอร่อย! +5 🎟️',
+    x: -11.5,
+    z: 9.5,
+    w: 5.0,
+    d: 3.2,
+    rotY: 0.38,
+    triggerX: -9.0,
+    triggerZ: 10.6,
+    triggerR: 2.5,
     color: '#f472b6',
     stripeA: 0xec4899,
     stripeB: 0xffffff,
@@ -87,19 +88,95 @@ const BOOTHS = [
     type: 'snack',
     title: 'ร้านลูกชิ้นปิ้งโบราณ',
     actionLabel: '🍢 ชิมลูกชิ้นปิ้ง!',
-    rewardText: 'หอมอร่อยมาก! +5 🎟️',
-    x: 12.5,
-    z: 8.5,
-    w: 5.2,
-    d: 3.4,
-    rotY: -0.45,
-    triggerX: 9.8,
-    triggerZ: 9.8,
-    triggerR: 2.6,
+    rewardText: 'ลูกชิ้นหอมอร่อยมาก! +5 🎟️',
+    x: 11.5,
+    z: 9.5,
+    w: 5.0,
+    d: 3.2,
+    rotY: -0.38,
+    triggerX: 9.0,
+    triggerZ: 10.6,
+    triggerR: 2.5,
     color: '#f59e0b',
     stripeA: 0xd97706,
     stripeB: 0xfef3c7,
     icon: '🍢',
+  },
+  {
+    id: 'shaved-ice',
+    type: 'snack',
+    title: 'ร้านน้ำแข็งไสโบราณ',
+    actionLabel: '🍧 กินน้ำแข็งไส!',
+    rewardText: 'เย็นชื่นใจสุดๆ! +5 🎟️',
+    x: -20.5,
+    z: -6.5,
+    w: 4.8,
+    d: 3.2,
+    rotY: 1.2,
+    triggerX: -17.2,
+    triggerZ: -5.4,
+    triggerR: 2.5,
+    color: '#38bdf8',
+    stripeA: 0x0ea5e9,
+    stripeB: 0xfef08a,
+    icon: '🍧',
+  },
+  {
+    id: 'khanom-krok',
+    type: 'snack',
+    title: 'ร้านขนมครก & ข้าวหลาม',
+    actionLabel: '🥥 ชิมขนมครก!',
+    rewardText: 'หอมกะทิอุ่นๆ! +5 🎟️',
+    x: -20.5,
+    z: 7.0,
+    w: 4.8,
+    d: 3.2,
+    rotY: 1.4,
+    triggerX: -17.2,
+    triggerZ: 7.4,
+    triggerR: 2.5,
+    color: '#22c55e',
+    stripeA: 0x16a34a,
+    stripeB: 0xfef3c7,
+    icon: '🥥',
+  },
+  {
+    id: 'herbal-drink',
+    type: 'snack',
+    title: 'ร้านน้ำจรวด & เก๊กฮวย',
+    actionLabel: '🥤 ดื่มน้ำเก๊กฮวย!',
+    rewardText: 'ซ่าสดชื่นมาก! +5 🎟️',
+    x: 20.5,
+    z: -6.5,
+    w: 4.8,
+    d: 3.2,
+    rotY: -1.2,
+    triggerX: 17.2,
+    triggerZ: -5.4,
+    triggerR: 2.5,
+    color: '#eab308',
+    stripeA: 0xca8a04,
+    stripeB: 0xffffff,
+    icon: '🥤',
+  },
+  {
+    id: 'lantern-shop',
+    type: 'snack',
+    title: 'ร้านโคมไฟ & หน้ากากไทย',
+    actionLabel: '🏮 ชมร้านโคมไฟ!',
+    rewardText: 'โคมไฟสวยงาม! +5 🎟️',
+    x: 20.5,
+    z: 7.0,
+    w: 4.8,
+    d: 3.2,
+    rotY: -1.4,
+    triggerX: 17.2,
+    triggerZ: 7.4,
+    triggerR: 2.5,
+    color: '#fb7185',
+    stripeA: 0xe11d48,
+    stripeB: 0xfde047,
+    icon: '🏮',
   },
 ];
 
@@ -111,9 +188,9 @@ const RIDES = [
     actionLabel: '🎡 นั่งชิงช้าสวรรค์!',
     exitLabel: '🚪 ลงจากชิงช้า',
     x: 0,
-    z: 16.5,
+    z: 17.5,
     triggerX: 0,
-    triggerZ: 12.0,
+    triggerZ: 12.8,
     triggerR: 2.8,
     color: '#facc15',
     icon: '🎡',
@@ -132,24 +209,39 @@ const RIDES = [
     color: '#c084fc',
     icon: '🎠',
   },
+  {
+    id: 'stage',
+    type: 'ride',
+    title: 'เวทีดนตรีงานวัด',
+    actionLabel: '🎤 ขึ้นเวทีเต้น!',
+    exitLabel: '🚪 ลงจากเวที',
+    x: -12.0,
+    z: -0.5,
+    triggerX: -7.6,
+    triggerZ: -0.5,
+    triggerR: 2.8,
+    color: '#ec4899',
+    icon: '🎤',
+  },
 ];
 
 const ALL_ATTRACTIONS = [...BOOTHS, ...RIDES];
 
 const COLLIDERS = [
-  ...BOOTHS.map((b) => ({ x: b.x, z: b.z, r: Math.max(b.w, b.d) * 0.52 })),
-  { x: 0, z: 0, r: 2.4 }, // Central Thai pavilion
-  { x: 0, z: 16.5, r: 3.4 }, // Giant Ferris wheel base
-  { x: 12.5, z: -0.5, r: 3.7 }, // Carousel base
+  ...BOOTHS.map((b) => ({ x: b.x, z: b.z, r: Math.max(b.w, b.d) * 0.5 })),
+  { x: 0, z: 0, r: 2.4 }, // Central pavilion
+  { x: 0, z: 17.5, r: 3.4 }, // Ferris wheel
+  { x: 12.5, z: -0.5, r: 3.7 }, // Carousel
+  { x: -12.0, z: -0.5, r: 3.6 }, // Music Stage
 ];
 
 const NPC_CHAT = [
-  'งานวัดสนุกจัง!',
-  'ไปโยนห่วงกัน!',
-  'ชิงช้าสวรรค์สูงมาก!',
-  'ม้าหมุนน่ารักสุดๆ!',
-  'ลูกโป่งสีทอง +30!',
-  'สายไหมหวานมาก!',
+  'งานวัดกรุงศรีฯ สนุกจัง!',
+  'ไปโยนห่วงกันเถอะออเจ้า!',
+  'วงดนตรีเล่นเพราะมาก!',
+  'ชิงช้าสวรรค์สูงลิบเลย!',
+  'ม้าหมุนงดงามยิ่งนัก!',
+  'ขนมครกหอมกรุ่นเลย!',
 ];
 
 function makeSignTexture(text, bgColor = '#2e1065', borderColor = '#facc15') {
@@ -167,7 +259,7 @@ function makeSignTexture(text, bgColor = '#2e1065', borderColor = '#facc15') {
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 42px Kanit, Mali, sans-serif';
+  ctx.font = '800 38px Kanit, Mali, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 256, 66);
@@ -179,96 +271,153 @@ function makeSignTexture(text, bgColor = '#2e1065', borderColor = '#facc15') {
 
 function makeChatSprite(text) {
   const c = document.createElement('canvas');
-  c.width = 320;
+  c.width = 340;
   c.height = 80;
   const ctx = c.getContext('2d');
   ctx.fillStyle = 'rgba(255,255,255,0.95)';
   ctx.beginPath();
-  ctx.roundRect(12, 10, 296, 56, 22);
+  ctx.roundRect(10, 10, 320, 56, 22);
   ctx.fill();
   ctx.strokeStyle = '#a855f7';
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.fillStyle = '#3b0764';
-  ctx.font = '700 26px Mali, Kanit, sans-serif';
+  ctx.font = '700 24px Mali, Kanit, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, 160, 39);
+  ctx.fillText(text, 170, 39);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(3.1, 0.78, 1);
+  sprite.scale.set(3.2, 0.78, 1);
   return sprite;
 }
 
-function buildCharacterMesh(shirtHex, hairHex, isPlayer = false) {
+/**
+ * Builds a 3D character wearing Ayutthaya-era traditional Thai attire:
+ * Chong Kraben (lower wrap), Sabai sash or traditional cotton shirt, and Thai hairstyle.
+ */
+function buildAyutthayaCharacter({
+  shirtHex,
+  chongHex,
+  sabaiHex = null,
+  isFemale = false,
+  isPlayer = false,
+}) {
   const group = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6c391, roughness: 0.7 });
 
+  // Torso (Traditional shirt or bare-shoulder with Sabai)
   const torso = new THREE.Mesh(
-    new THREE.BoxGeometry(0.68, 0.75, 0.4),
+    new THREE.BoxGeometry(0.66, 0.72, 0.38),
     new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.65 })
   );
-  torso.position.y = 1.05;
+  torso.position.y = 1.08;
   torso.castShadow = true;
   group.add(torso);
 
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xffd1a4, roughness: 0.7 });
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 14), skinMat);
+  // Diagonal Sabai silk sash OR Pha Khao Ma waist belt
+  if (sabaiHex !== null) {
+    const sabai = new THREE.Mesh(
+      new THREE.BoxGeometry(0.72, 0.22, 0.42),
+      new THREE.MeshStandardMaterial({ color: sabaiHex, roughness: 0.4, metalness: 0.15 })
+    );
+    sabai.position.set(0, 1.15, 0);
+    sabai.rotation.z = 0.55;
+    group.add(sabai);
+  } else {
+    const belt = new THREE.Mesh(
+      new THREE.BoxGeometry(0.7, 0.16, 0.42),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 })
+    );
+    belt.position.y = 0.78;
+    group.add(belt);
+  }
+
+  // Chong Kraben (โจงกระเบน) puffed waist/hip wrap
+  const chong = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.38, 0.32, 0.46, 10),
+    new THREE.MeshStandardMaterial({ color: chongHex, roughness: 0.7 })
+  );
+  chong.position.y = 0.62;
+  chong.castShadow = true;
+  group.add(chong);
+
+  // Head
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.33, 16, 14), skinMat);
   head.position.y = 1.72;
   head.castShadow = true;
   group.add(head);
 
-  const eyeGeo = new THREE.SphereGeometry(0.045, 8, 8);
+  // Eyes
+  const eyeGeo = new THREE.SphereGeometry(0.042, 8, 8);
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e1b4b });
   const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeL.position.set(-0.12, 1.74, 0.3);
+  eyeL.position.set(-0.11, 1.74, 0.29);
   const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeR.position.set(0.12, 1.74, 0.3);
+  eyeR.position.set(0.11, 1.74, 0.29);
   group.add(eyeL, eyeR);
 
+  // Hair: Traditional Ayutthaya hairstyle (topknot bun or Mahadthai crop) or Player Golden Headband/Cap
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1423, roughness: 0.8 });
   if (isPlayer) {
-    const cap = new THREE.Mesh(
-      new THREE.SphereGeometry(0.36, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
-      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 })
-    );
-    cap.position.y = 1.76;
-    cap.castShadow = true;
-    group.add(cap);
-
-    const visor = new THREE.Mesh(
-      new THREE.BoxGeometry(0.42, 0.06, 0.28),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
-    );
-    visor.position.set(0, 1.82, 0.3);
-    group.add(visor);
-  } else {
     const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.355, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.6),
-      new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.8 })
+      new THREE.SphereGeometry(0.35, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.58),
+      hairMat
+    );
+    hair.position.y = 1.76;
+    hair.rotation.x = -0.15;
+    group.add(hair);
+
+    // Cute golden Thai festival headband
+    const band = new THREE.Mesh(
+      new THREE.TorusGeometry(0.335, 0.045, 8, 20),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 })
+    );
+    band.rotation.x = Math.PI / 2;
+    band.position.y = 1.82;
+    group.add(band);
+  } else if (isFemale) {
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.35, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
+      hairMat
     );
     hair.position.y = 1.75;
-    hair.rotation.x = -0.2;
-    group.add(hair);
+    hair.rotation.x = -0.18;
+    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), hairMat);
+    bun.position.set(0, 1.98, -0.16);
+    const pin = new THREE.Mesh(
+      new THREE.SphereGeometry(0.05, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.4 })
+    );
+    pin.position.set(0.08, 2.02, -0.16);
+    group.add(hair, bun, pin);
+  } else {
+    // Classic Ayutthaya Mahadthai cropped hair on top
+    const crop = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.38), hairMat);
+    crop.position.set(0, 2.02, 0);
+    group.add(crop);
   }
 
-  const armGeo = new THREE.BoxGeometry(0.2, 0.6, 0.2);
+  // Arms
+  const armGeo = new THREE.BoxGeometry(0.19, 0.56, 0.19);
   const armL = new THREE.Mesh(armGeo, skinMat);
-  armL.position.set(-0.46, 1.05, 0);
+  armL.position.set(-0.45, 1.06, 0);
   armL.castShadow = true;
   const armR = new THREE.Mesh(armGeo, skinMat);
-  armR.position.set(0.46, 1.05, 0);
+  armR.position.set(0.45, 1.06, 0);
   armR.castShadow = true;
   group.add(armL, armR);
 
-  const legGeo = new THREE.BoxGeometry(0.24, 0.65, 0.24);
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-  const legL = new THREE.Mesh(legGeo, legMat);
-  legL.position.set(-0.18, 0.34, 0);
+  // Legs
+  const legGeo = new THREE.BoxGeometry(0.22, 0.52, 0.22);
+  const legL = new THREE.Mesh(legGeo, skinMat);
+  legL.position.set(-0.17, 0.26, 0);
   legL.castShadow = true;
-  const legR = new THREE.Mesh(legGeo, legMat);
-  legR.position.set(0.18, 0.34, 0);
+  const legR = new THREE.Mesh(legGeo, skinMat);
+  legR.position.set(0.17, 0.26, 0);
   legR.castShadow = true;
   group.add(legL, legR);
 
@@ -280,7 +429,7 @@ function buildCharacterMesh(shirtHex, hairHex, isPlayer = false) {
         color: 0xfacc15,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.85,
       })
     );
     ring.rotation.x = -Math.PI / 2;
@@ -321,6 +470,18 @@ function buildBoothMesh(b) {
   backWall.castShadow = true;
   g.add(backWall);
 
+  // Ayutthaya vendor behind counter
+  const vendor = buildAyutthayaCharacter({
+    shirtHex: b.stripeA,
+    chongHex: 0x4c1d95,
+    sabaiHex: b.stripeB,
+    isFemale: true,
+    isPlayer: false,
+  });
+  vendor.group.position.set(0, 0.2, -0.25);
+  vendor.group.scale.setScalar(0.9);
+  g.add(vendor.group);
+
   const postGeo = new THREE.CylinderGeometry(0.11, 0.11, 3.0, 8);
   [
     [-b.w * 0.46, -b.d * 0.42],
@@ -352,12 +513,13 @@ function buildBoothMesh(b) {
 
   const signTex = makeSignTexture(`${b.icon} ${b.title}`);
   const signMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(b.w * 0.82, 1.05),
+    new THREE.PlaneGeometry(b.w * 0.84, 1.0),
     new THREE.MeshBasicMaterial({ map: signTex })
   );
   signMesh.position.set(0, 3.72, b.d * 0.42);
   g.add(signMesh);
 
+  // Market & Game Props on Counter
   if (b.id === 'ring-toss') {
     const bottleColors = [0xef4444, 0x22c55e, 0xfacc15, 0x38bdf8, 0xa855f7];
     const bGeo = new THREE.CylinderGeometry(0.14, 0.16, 0.55, 10);
@@ -382,29 +544,48 @@ function buildBoothMesh(b) {
       }
     }
   } else if (b.id === 'prizes') {
-    const plushColors = [0xfde047, 0xfbcfe8, 0x38bdf8, 0xfdba74];
-    const pGeo = new THREE.SphereGeometry(0.32, 12, 10);
-    for (let i = 0; i < 4; i++) {
-      const p = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: plushColors[i], roughness: 0.6 }));
+    [0xfde047, 0xfbcfe8, 0x38bdf8, 0xfdba74].forEach((col, i) => {
+      const p = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 12, 10),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 })
+      );
       p.position.set(-1.35 + i * 0.9, 1.52, b.d * 0.28);
       g.add(p);
-    }
-  } else if (b.id === 'cotton-candy') {
-    [0xf472b6, 0x38bdf8, 0xfde047].forEach((col, i) => {
+    });
+  } else if (b.id === 'cotton-candy' || b.id === 'shaved-ice') {
+    [0xf472b6, 0x38bdf8, 0xfde047, 0x4ade80].forEach((col, i) => {
       const puff = new THREE.Mesh(
-        new THREE.SphereGeometry(0.28, 10, 10),
-        new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 })
+        new THREE.SphereGeometry(0.24, 10, 10),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.7 })
       );
-      puff.position.set(-0.9 + i * 0.9, 1.55, b.d * 0.32);
+      puff.position.set(-1.2 + i * 0.8, 1.48, b.d * 0.32);
       g.add(puff);
     });
-  } else if (b.id === 'meatballs') {
-    const grill = new THREE.Mesh(
-      new THREE.BoxGeometry(2.2, 0.22, 0.6),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x9a3412, emissiveIntensity: 0.5 })
+  } else if (b.id === 'meatballs' || b.id === 'khanom-krok') {
+    const pan = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 0.2, 0.6),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x9a3412, emissiveIntensity: 0.55 })
     );
-    grill.position.set(0, 1.28, b.d * 0.34);
-    g.add(grill);
+    pan.position.set(0, 1.28, b.d * 0.34);
+    g.add(pan);
+  } else if (b.id === 'herbal-drink') {
+    [0xfacc15, 0xef4444, 0x22c55e, 0x38bdf8].forEach((col, i) => {
+      const jar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.22, 0.5, 10),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.2 })
+      );
+      jar.position.set(-1.2 + i * 0.8, 1.48, b.d * 0.32);
+      g.add(jar);
+    });
+  } else if (b.id === 'lantern-shop') {
+    [0xfb7185, 0xfacc15, 0x38bdf8, 0x4ade80].forEach((col, i) => {
+      const lan = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 10, 10),
+        new THREE.MeshBasicMaterial({ color: col })
+      );
+      lan.position.set(-1.2 + i * 0.8, 2.55, b.d * 0.36);
+      g.add(lan);
+    });
   }
 
   return g;
@@ -418,7 +599,6 @@ function buildCarouselMesh(cx, cz) {
   const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 });
   const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.5 });
 
-  // Fixed outer base step
   const stepBase = new THREE.Mesh(
     new THREE.CylinderGeometry(3.5, 3.7, 0.26, 24),
     new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.8 })
@@ -427,7 +607,6 @@ function buildCarouselMesh(cx, cz) {
   stepBase.receiveShadow = true;
   group.add(stepBase);
 
-  // Rotating turntable + canopy + horses
   const spinner = new THREE.Group();
   group.add(spinner);
 
@@ -439,13 +618,11 @@ function buildCarouselMesh(cx, cz) {
   deck.receiveShadow = true;
   spinner.add(deck);
 
-  // Center ornate column
   const centerPole = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 3.4, 14), goldMat);
   centerPole.position.y = 2.05;
   centerPole.castShadow = true;
   spinner.add(centerPole);
 
-  // Conical canopy roof
   const canopy = new THREE.Mesh(new THREE.ConeGeometry(3.55, 1.65, 16), redMat);
   canopy.position.y = 4.45;
   canopy.castShadow = true;
@@ -460,7 +637,6 @@ function buildCarouselMesh(cx, cz) {
   topFinial.position.y = 5.4;
   spinner.add(topFinial);
 
-  // Signboard facing left (-X) toward plaza
   const sign = new THREE.Mesh(
     new THREE.PlaneGeometry(3.8, 0.85),
     new THREE.MeshBasicMaterial({ map: makeSignTexture('🎠 ม้าหมุนหรรษา', '#701a75', '#fde047'), side: THREE.DoubleSide })
@@ -469,7 +645,6 @@ function buildCarouselMesh(cx, cz) {
   sign.rotation.y = -Math.PI / 2;
   group.add(sign);
 
-  // 6 Cute Carousel Horses on golden poles
   const horseColors = [0xffffff, 0xfbcfe8, 0x38bdf8, 0xfde047, 0x4ade80, 0xc084fc];
   const horses = [];
   for (let i = 0; i < 6; i++) {
@@ -483,7 +658,6 @@ function buildCarouselMesh(cx, cz) {
 
     const horse = new THREE.Group();
     horse.position.set(rx, 1.25, rz);
-    // Face tangent direction around circle
     horse.rotation.y = -a;
 
     const hMat = new THREE.MeshStandardMaterial({ color: horseColors[i], roughness: 0.45 });
@@ -505,6 +679,193 @@ function buildCarouselMesh(cx, cz) {
   return { group, spinner, horses };
 }
 
+function buildMusicStageMesh(sx, sz) {
+  const group = new THREE.Group();
+  group.position.set(sx, 0, sz);
+
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.3 });
+  const stageMat = new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.7 });
+
+  // Raised Stage Platform (facing +X toward central plaza)
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.85, 6.8), stageMat);
+  deck.position.y = 0.425;
+  deck.castShadow = true;
+  deck.receiveShadow = true;
+  group.add(deck);
+
+  // Front steps
+  const step = new THREE.Mesh(
+    new THREE.BoxGeometry(0.9, 0.4, 2.8),
+    new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 })
+  );
+  step.position.set(2.7, 0.2, 0);
+  step.receiveShadow = true;
+  group.add(step);
+
+  // Backdrop Wall & Truss Pillars
+  const back = new THREE.Mesh(
+    new THREE.BoxGeometry(0.3, 3.8, 6.6),
+    new THREE.MeshStandardMaterial({ color: 0x2e1065, roughness: 0.7 })
+  );
+  back.position.set(-2.1, 2.7, 0);
+  back.castShadow = true;
+  group.add(back);
+
+  // Glowing Stage Signboard
+  const sign = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.6, 1.1),
+    new THREE.MeshBasicMaterial({ map: makeSignTexture('🎤 เวทีดนตรีงานวัด 🎶', '#831843', '#22d3ee'), side: THREE.DoubleSide })
+  );
+  sign.position.set(-1.92, 4.15, 0);
+  sign.rotation.y = Math.PI / 2;
+  group.add(sign);
+
+  // Overhead Lighting Truss Bar
+  const truss = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 6.8), goldMat);
+  truss.position.set(1.8, 4.4, 0);
+  group.add(truss);
+
+  [-3.2, 3.2].forEach((tz) => {
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 4.5, 8), goldMat);
+    pillar.position.set(1.8, 2.25, tz);
+    pillar.castShadow = true;
+    group.add(pillar);
+  });
+
+  // Pulsing Speaker Stacks
+  const speakers = [];
+  [-2.6, 2.6].forEach((spz) => {
+    const spk = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 1.4, 1.1),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 })
+    );
+    spk.position.set(1.2, 1.55, spz);
+    spk.castShadow = true;
+    const cone = new THREE.Mesh(
+      new THREE.CircleGeometry(0.35, 16),
+      new THREE.MeshBasicMaterial({ color: 0xec4899 })
+    );
+    cone.rotation.y = Math.PI / 2;
+    cone.position.set(1.69, 1.6, spz);
+    group.add(spk, cone);
+    speakers.push(spk);
+  });
+
+  // 2 Ayutthaya Musicians on Stage (Drum & Ranat/Keyboard)
+  const band1 = buildAyutthayaCharacter({
+    shirtHex: 0xec4899,
+    chongHex: 0x1e3a8a,
+    sabaiHex: 0xfacc15,
+    isFemale: true,
+  });
+  band1.group.position.set(-0.9, 0.85, -1.3);
+  band1.group.rotation.y = Math.PI / 2;
+  group.add(band1.group);
+
+  const band2 = buildAyutthayaCharacter({
+    shirtHex: 0x22d3ee,
+    chongHex: 0x991b1b,
+    sabaiHex: null,
+    isFemale: false,
+  });
+  band2.group.position.set(-0.9, 0.85, 1.3);
+  band2.group.rotation.y = Math.PI / 2;
+  group.add(band2.group);
+
+  // Thai Drum & Mic Stand
+  const drum = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.45, 0.35, 0.8, 12),
+    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 })
+  );
+  drum.position.set(-0.1, 1.25, 1.3);
+  const micPole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), goldMat);
+  micPole.position.set(0.7, 1.55, 0);
+  group.add(drum, micPole);
+
+  // Colorful Stage Spotlights
+  const spotA = new THREE.PointLight(0xec4899, 3.2, 16);
+  spotA.position.set(1.4, 4.2, -1.6);
+  const spotB = new THREE.PointLight(0x22d3ee, 3.2, 16);
+  spotB.position.set(1.4, 4.2, 1.6);
+  group.add(spotA, spotB);
+
+  return { group, speakers, band1, band2, spotA, spotB };
+}
+
+function buildAyutthayaTempleCity(scene) {
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 });
+  const roofRedMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.55 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.35 });
+
+  // Outer Ayutthaya Temple Chedis (เจดีย์ทรงระฆังสีทองเรืองแสง) at 4 corners
+  [
+    [-25, -24],
+    [25, -24],
+    [-25, 24],
+    [25, 24],
+  ].forEach(([cx, cz]) => {
+    const chedi = new THREE.Group();
+    chedi.position.set(cx, 0, cz);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.2, 5.2), wallMat);
+    base.position.y = 1.1;
+    base.castShadow = true;
+    const bell = new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.2, 16), goldMat);
+    bell.position.y = 4.3;
+    bell.castShadow = true;
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.45, 3.5, 12), goldMat);
+    spire.position.y = 7.6;
+    chedi.add(base, bell, spire);
+    scene.add(chedi);
+  });
+
+  // Traditional Ayutthaya Multi-tiered Temple Halls (วิหารหลังคาซ้อนชั้น) in background skyline
+  [
+    { x: -16, z: -26, rot: 0 },
+    { x: 16, z: -26, rot: 0 },
+    { x: -29, z: 0, rot: Math.PI / 2 },
+    { x: 29, z: 0, rot: -Math.PI / 2 },
+  ].forEach((t) => {
+    const hall = new THREE.Group();
+    hall.position.set(t.x, 0, t.z);
+    hall.rotation.y = t.rot;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 6.2), wallMat);
+    body.position.y = 2.1;
+    body.castShadow = true;
+    const roof1 = new THREE.Mesh(new THREE.ConeGeometry(6.8, 3.2, 4), roofRedMat);
+    roof1.position.y = 5.6;
+    roof1.rotation.y = Math.PI / 4;
+    roof1.castShadow = true;
+    const roof2 = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.4, 4), goldMat);
+    roof2.position.y = 7.2;
+    roof2.rotation.y = Math.PI / 4;
+    hall.add(body, roof1, roof2);
+    scene.add(hall);
+  });
+
+  // Perimeter Ayutthaya Brick/White City Wall (กำแพงวัดรอบลาน)
+  const wallN = new THREE.Mesh(new THREE.BoxGeometry(56, 2.0, 0.8), wallMat);
+  wallN.position.set(0, 1.0, -28);
+  const wallW = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.0, 56), wallMat);
+  wallW.position.set(-28, 1.0, 0);
+  const wallE = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.0, 56), wallMat);
+  wallE.position.set(28, 1.0, 0);
+  scene.add(wallN, wallW, wallE);
+
+  // Colorful Temple Fair Light Pools around Market & Attractions
+  const lightColors = [0xfde047, 0x22d3ee, 0xec4899, 0x4ade80];
+  [
+    [-11, 3.8, -8, 0],
+    [11, 3.8, -8, 1],
+    [-18, 3.6, 0, 2],
+    [18, 3.6, 0, 3],
+    [0, 5.2, 16.5, 0],
+  ].forEach(([lx, ly, lz, ci]) => {
+    const pt = new THREE.PointLight(lightColors[ci], 2.0, 18);
+    pt.position.set(lx, ly, lz);
+    scene.add(pt);
+  });
+}
+
 export function TempleFairWorld({
   progress,
   isMuted,
@@ -518,7 +879,7 @@ export function TempleFairWorld({
   const minimapRef = useRef(null);
 
   const [nearbyAttraction, setNearbyAttraction] = useState(null);
-  const [ridingMode, setRidingMode] = useState(null); // null | 'ferris' | 'carousel'
+  const [ridingMode, setRidingMode] = useState(null); // null | 'ferris' | 'carousel' | 'stage'
   const [showQuickMap, setShowQuickMap] = useState(false);
   const [showWalkHint, setShowWalkHint] = useState(true);
   const [snackCooldowns, setSnackCooldowns] = useState({});
@@ -559,6 +920,7 @@ export function TempleFairWorld({
     if (!mode) return;
     sound.unlock();
     sound.playClick();
+    sound.stopStageMusic();
     const ride = RIDES.find((r) => r.id === mode);
     if (ride) {
       worldStateRef.current.px = ride.triggerX;
@@ -591,13 +953,20 @@ export function TempleFairWorld({
         ridingRef.current = item.id;
         setRidingMode(item.id);
         setShowWalkHint(false);
-        showNotice(item.id === 'ferris' ? '🎡 ชมวิวบนชิงช้าสวรรค์เลย!' : '🎠 นั่งม้าหมุนแสนสนุก!');
+        if (item.id === 'stage') {
+          sound.startStageMusic();
+          showNotice('🎤 เต้นรำบนเวทีงานวัดเลย!');
+        } else if (item.id === 'ferris') {
+          showNotice('🎡 ชมวิวงานวัดบนชิงช้าสวรรค์!');
+        } else {
+          showNotice('🎠 นั่งม้าหมุนแสนสนุก!');
+        }
       } else if (item.type === 'snack') {
         const now = Date.now();
         const readyAt = snackCooldownRef.current[item.id] || 0;
         if (now < readyAt) {
           sound.playClick();
-          showNotice('เพิ่งกินไปเมื่อกี้เอง อิ่มแล้ว!');
+          showNotice('เพิ่งชิมไปเมื่อกี้เอง อิ่มแล้ว!');
           return;
         }
         sound.playPopupChime();
@@ -613,6 +982,7 @@ export function TempleFairWorld({
     (item) => {
       sound.unlock();
       sound.playClick();
+      sound.stopStageMusic();
       ridingRef.current = null;
       setRidingMode(null);
       worldStateRef.current.px = item.triggerX;
@@ -628,11 +998,12 @@ export function TempleFairWorld({
     [playerPosRef]
   );
 
-  // Keyboard controls
+  // Keyboard Controls: WASD / Arrows + Shift (Run) + F / Space / Enter (Interact)
   useEffect(() => {
     const onKeyDown = (e) => {
-      keysRef.current[e.key.toLowerCase()] = true;
-      if (e.key === ' ' || e.key === 'Enter') {
+      const k = e.key.toLowerCase();
+      keysRef.current[k] = true;
+      if (k === 'f' || k === ' ' || k === 'enter') {
         if (ridingRef.current || nearbyRef.current) {
           e.preventDefault();
           handleAction(nearbyRef.current);
@@ -647,6 +1018,7 @@ export function TempleFairWorld({
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      sound.stopStageMusic();
     };
   }, [handleAction]);
 
@@ -659,16 +1031,18 @@ export function TempleFairWorld({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x230f42);
-    scene.fog = new THREE.FogExp2(0x230f42, 0.015);
+    scene.background = new THREE.Color(0x160b2e);
+    scene.fog = new THREE.FogExp2(0x160b2e, 0.013);
 
-    const camera = new THREE.PerspectiveCamera(52, 1, 0.4, 130);
+    const camera = new THREE.PerspectiveCamera(52, 1, 0.4, 150);
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
@@ -682,66 +1056,69 @@ export function TempleFairWorld({
     resize();
 
     // Lighting
-    scene.add(new THREE.HemisphereLight(0xc084fc, 0x3b1d5e, 0.88));
+    scene.add(new THREE.HemisphereLight(0xa855f7, 0x2e1065, 0.78));
 
     const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
-    dirLight.position.set(16, 28, 18);
+    dirLight.position.set(18, 30, 20);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(1024, 1024);
     dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 85;
-    const d = 28;
+    dirLight.shadow.camera.far = 90;
+    const d = 32;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
     dirLight.shadow.camera.bottom = -d;
     scene.add(dirLight);
 
-    const warmCenterLight = new THREE.PointLight(0xfde047, 2.2, 24);
+    const warmCenterLight = new THREE.PointLight(0xfde047, 2.5, 24);
     warmCenterLight.position.set(0, 4.5, 0);
     scene.add(warmCenterLight);
 
-    // Night Sky Stars
+    // Stars
     const starPts = [];
-    for (let i = 0; i < 180; i++) {
-      starPts.push((Math.random() - 0.5) * 110, 18 + Math.random() * 28, (Math.random() - 0.5) * 110);
+    for (let i = 0; i < 200; i++) {
+      starPts.push((Math.random() - 0.5) * 120, 18 + Math.random() * 28, (Math.random() - 0.5) * 120);
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfef08a, size: 0.32 })));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfef08a, size: 0.34 })));
 
-    // Ground & Paved Temple Plaza
+    // Ground & Plaza
     const grass = new THREE.Mesh(
-      new THREE.PlaneGeometry(110, 110),
-      new THREE.MeshStandardMaterial({ color: 0x1e1333, roughness: 0.95 })
+      new THREE.PlaneGeometry(130, 130),
+      new THREE.MeshStandardMaterial({ color: 0x170e29, roughness: 0.95 })
     );
     grass.rotation.x = -Math.PI / 2;
     grass.receiveShadow = true;
     scene.add(grass);
 
     const plaza = new THREE.Mesh(
-      new THREE.BoxGeometry(52, 0.08, 52),
-      new THREE.MeshStandardMaterial({ color: 0x3d265c, roughness: 0.88 })
+      new THREE.BoxGeometry(56, 0.08, 56),
+      new THREE.MeshStandardMaterial({ color: 0x382357, roughness: 0.88 })
     );
     plaza.position.y = 0.02;
     plaza.receiveShadow = true;
     scene.add(plaza);
 
     // Walkways
-    const pathMat = new THREE.MeshStandardMaterial({ color: 0x5b3c82, roughness: 0.82 });
-    const northPath = new THREE.Mesh(new THREE.BoxGeometry(30, 0.1, 3.6), pathMat);
-    northPath.position.set(0, 0.04, -6.5);
+    const pathMat = new THREE.MeshStandardMaterial({ color: 0x56387d, roughness: 0.82 });
+    const northPath = new THREE.Mesh(new THREE.BoxGeometry(36, 0.1, 3.6), pathMat);
+    northPath.position.set(0, 0.04, -6.8);
     northPath.receiveShadow = true;
-    const southPath = new THREE.Mesh(new THREE.BoxGeometry(28, 0.1, 3.6), pathMat);
+    const southPath = new THREE.Mesh(new THREE.BoxGeometry(36, 0.1, 3.6), pathMat);
     southPath.position.set(0, 0.04, 9.8);
     southPath.receiveShadow = true;
-    const centerPath = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.1, 44), pathMat);
-    centerPath.position.set(0, 0.04, 5);
+    const centerPath = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.1, 46), pathMat);
+    centerPath.position.set(0, 0.04, 4);
     centerPath.receiveShadow = true;
-    const carouselPath = new THREE.Mesh(new THREE.BoxGeometry(10, 0.1, 3.4), pathMat);
-    carouselPath.position.set(5, 0.04, -0.5);
-    carouselPath.receiveShadow = true;
-    scene.add(northPath, southPath, centerPath, carouselPath);
+    const midCrossPath = new THREE.Mesh(new THREE.BoxGeometry(26, 0.1, 3.4), pathMat);
+    midCrossPath.position.set(0, 0.04, -0.5);
+    midCrossPath.receiveShadow = true;
+    scene.add(northPath, southPath, centerPath, midCrossPath);
+
+    // Ayutthaya Temple City Skyline & Perimeter
+    buildAyutthayaTempleCity(scene);
 
     // Central Thai Pavilion
     const pav = new THREE.Group();
@@ -797,9 +1174,9 @@ export function TempleFairWorld({
       triggerRings.push({ mesh: tr, item });
     });
 
-    // Giant 3D Rotating Ferris Wheel (Rideable Cabin #0!)
+    // Giant 3D Rotating Ferris Wheel at (0, 0, 17.5)
     const fwGroup = new THREE.Group();
-    fwGroup.position.set(0, 0, 16.5);
+    fwGroup.position.set(0, 0, 17.5);
     const legGeo = new THREE.CylinderGeometry(0.18, 0.24, 9.6, 8);
     [
       [-2.4, -1.2, 0.24],
@@ -840,13 +1217,16 @@ export function TempleFairWorld({
     fwGroup.add(wheelSpinner);
     scene.add(fwGroup);
 
-    // 3D Rideable Carousel (ม้าหมุนหรรษา) at (12.5, 0, -0.5)
+    // 3D Carousel at (12.5, 0, -0.5) & 3D Music Stage at (-12.0, 0, -0.5)
     const carouselObj = buildCarouselMesh(12.5, -0.5);
     scene.add(carouselObj.group);
 
-    // Temple Entrance Archway
+    const stageObj = buildMusicStageMesh(-12.0, -0.5);
+    scene.add(stageObj.group);
+
+    // South Temple Entrance Archway
     const gate = new THREE.Group();
-    gate.position.set(0, 0, 24.5);
+    gate.position.set(0, 0, 26.5);
     [-3.4, 3.4].forEach((gx) => {
       const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.8, 5.2, 0.8), redMat);
       pillar.position.set(gx, 2.6, 0);
@@ -859,73 +1239,89 @@ export function TempleFairWorld({
     gate.add(lintel);
     const gateSign = new THREE.Mesh(
       new THREE.PlaneGeometry(5.6, 1.1),
-      new THREE.MeshBasicMaterial({ map: makeSignTexture('⛩️ วัดหรรษา ⛩️', '#7c2d12', '#fef08a'), side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ map: makeSignTexture('⛩️ วัดหรรษากรุงศรีฯ ⛩️', '#7c2d12', '#fef08a'), side: THREE.DoubleSide })
     );
     gateSign.position.set(0, 5.35, 0.58);
     gate.add(gateSign);
     scene.add(gate);
 
-    // Trees & Streetlamps
+    // Trees with Colorful Fairy Lights
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
     const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+    const fairyColors = [0xef4444, 0xfacc15, 0x22d3ee, 0xec4899, 0x4ade80];
     [
-      [-21, -20],
-      [21, -20],
-      [-21, 0],
-      [21, 0],
-      [-21, 18],
-      [21, 18],
-    ].forEach(([tx, tz]) => {
+      [-23, -18],
+      [23, -18],
+      [-23, 16],
+      [23, 16],
+    ].forEach(([tx, tz], tIdx) => {
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 2.6, 8), trunkMat);
       trunk.position.set(tx, 1.3, tz);
       trunk.castShadow = true;
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(1.9, 12, 10), leafMat);
-      crown.position.set(tx, 3.4, tz);
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(2.0, 12, 10), leafMat);
+      crown.position.set(tx, 3.5, tz);
       crown.castShadow = true;
       scene.add(trunk, crown);
-    });
 
-    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-    [
-      [-6, -5],
-      [6, -5],
-      [-6, 7],
-      [6, 7],
-    ].forEach(([lx, lz]) => {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 3.6, 6), goldMat);
-      pole.position.set(lx, 1.8, lz);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), bulbMat);
-      bulb.position.set(lx, 3.7, lz);
-      scene.add(pole, bulb);
+      for (let b = 0; b < 4; b++) {
+        const a = (b * Math.PI) / 2 + tIdx;
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 8, 8),
+          new THREE.MeshBasicMaterial({ color: fairyColors[(b + tIdx) % fairyColors.length] })
+        );
+        bulb.position.set(tx + Math.cos(a) * 1.9, 3.3, tz + Math.sin(a) * 1.9);
+        scene.add(bulb);
+      }
     });
 
     // Overhead 3D Bunting Flags
-    const flagColors = [0xef4444, 0xfacc15, 0x22c55e, 0x38bdf8, 0xec4899, 0xf97316];
     const flagGeo = new THREE.ConeGeometry(0.22, 0.45, 3);
     [
       [new THREE.Vector3(-11, 3.8, -8), new THREE.Vector3(0, 4.2, 0)],
       [new THREE.Vector3(11, 3.8, -8), new THREE.Vector3(0, 4.2, 0)],
       [new THREE.Vector3(-11, 3.8, -8), new THREE.Vector3(11, 3.8, -8)],
+      [new THREE.Vector3(-12, 4.2, -0.5), new THREE.Vector3(0, 4.2, 0)],
+      [new THREE.Vector3(12.5, 4.2, -0.5), new THREE.Vector3(0, 4.2, 0)],
     ].forEach(([p1, p2], lineIdx) => {
       for (let i = 1; i < 10; i++) {
         const t = i / 10;
         const pos = new THREE.Vector3().lerpVectors(p1, p2, t);
         pos.y -= Math.sin(t * Math.PI) * 0.55;
-        const flag = new THREE.Mesh(flagGeo, new THREE.MeshBasicMaterial({ color: flagColors[(i + lineIdx) % flagColors.length] }));
+        const flag = new THREE.Mesh(flagGeo, new THREE.MeshBasicMaterial({ color: fairyColors[(i + lineIdx) % fairyColors.length] }));
         flag.position.copy(pos);
         flag.rotation.x = Math.PI;
         scene.add(flag);
       }
     });
 
-    // 3D Player Character
-    const playerRig = buildCharacterMesh(0xfacc15, 0x1e1b4b, true);
+    // 3D Main Player Character (Ayutthaya-inspired Thai festival outfit)
+    const playerRig = buildAyutthayaCharacter({
+      shirtHex: 0xfacc15,
+      chongHex: 0x1d4ed8,
+      sabaiHex: null,
+      isFemale: false,
+      isPlayer: true,
+    });
     scene.add(playerRig.group);
 
-    // 3D Strolling NPCs
-    const npcShirts = [0x38bdf8, 0xfb7185, 0x4ade80, 0xc084fc, 0xfb923c, 0x2dd4bf, 0xf472b6];
-    const npcs = npcShirts.map((col, idx) => {
-      const rig = buildCharacterMesh(col, idx % 2 === 0 ? 0x1e1b4b : 0x451a03, false);
+    // 3D Strolling Ayutthaya Townsfolk NPCs
+    const npcOutfits = [
+      { shirt: 0xec4899, chong: 0x7e22ce, sabai: 0xfde047, female: true },
+      { shirt: 0x38bdf8, chong: 0x991b1b, sabai: null, female: false },
+      { shirt: 0x4ade80, chong: 0x0f766e, sabai: 0xfbcfe8, female: true },
+      { shirt: 0xfef3c7, chong: 0x1e3a8a, sabai: null, female: false },
+      { shirt: 0xc084fc, chong: 0xbe185d, sabai: 0xfef08a, female: true },
+      { shirt: 0xfb923c, chong: 0x451a03, sabai: null, female: false },
+      { shirt: 0x2dd4bf, chong: 0x312e81, sabai: 0xfde047, female: true },
+    ];
+    const npcs = npcOutfits.map((o, idx) => {
+      const rig = buildAyutthayaCharacter({
+        shirtHex: o.shirt,
+        chongHex: o.chong,
+        sabaiHex: o.sabai,
+        isFemale: o.female,
+        isPlayer: false,
+      });
       const startX = -10 + (idx % 4) * 5.2;
       const startZ = -4 + Math.floor(idx / 4) * 10;
       rig.group.position.set(startX, 0, startZ);
@@ -941,7 +1337,7 @@ export function TempleFairWorld({
         chat,
         x: startX,
         z: startZ,
-        tx: (Math.random() - 0.5) * 18,
+        tx: (Math.random() - 0.5) * 20,
         tz: -5 + Math.random() * 17,
         speed: 2.1 + (idx % 3) * 0.4,
         walkCycle: idx,
@@ -975,8 +1371,8 @@ export function TempleFairWorld({
     renderer.domElement.addEventListener('pointercancel', onCanvasUp);
 
     function resolveCollisions(px, pz) {
-      let x = Math.max(-WORLD_HALF + 2, Math.min(WORLD_HALF - 2, px));
-      let z = Math.max(-WORLD_HALF + 4, Math.min(WORLD_HALF - 2, pz));
+      let x = Math.max(-26, Math.min(26, px));
+      let z = Math.max(-26, Math.min(25, pz));
       for (const c of COLLIDERS) {
         const dx = x - c.x;
         const dz = z - c.z;
@@ -1004,23 +1400,23 @@ export function TempleFairWorld({
       });
 
       mctx.clearRect(0, 0, size, size);
-      mctx.fillStyle = 'rgba(30, 11, 54, 0.9)';
+      mctx.fillStyle = 'rgba(22, 11, 46, 0.92)';
       mctx.fillRect(0, 0, size, size);
 
       mctx.fillStyle = 'rgba(139, 92, 246, 0.45)';
-      const np = toMap(-15, -8.3);
-      mctx.fillRect(np.x, np.y, 30 * scale, 3.6 * scale);
-      const cp = toMap(-2.1, -17);
-      mctx.fillRect(cp.x, cp.y, 4.2 * scale, 44 * scale);
+      const np = toMap(-18, -8.6);
+      mctx.fillRect(np.x, np.y, 36 * scale, 3.6 * scale);
+      const cp = toMap(-2.1, -19);
+      mctx.fillRect(cp.x, cp.y, 4.2 * scale, 46 * scale);
 
       ALL_ATTRACTIONS.forEach((item) => {
         const p = toMap(item.x, item.z);
         mctx.fillStyle = item.color;
         mctx.beginPath();
-        mctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+        mctx.arc(p.x, p.y, 4.0, 0, Math.PI * 2);
         mctx.fill();
         mctx.strokeStyle = '#fff';
-        mctx.lineWidth = 1.2;
+        mctx.lineWidth = 1.0;
         mctx.stroke();
       });
 
@@ -1058,11 +1454,23 @@ export function TempleFairWorld({
         c.rotation.z = -wheelSpinner.rotation.z;
       });
 
-      // Spin 3D Carousel & bob horses up and down
+      // Spin 3D Carousel & bob horses
       carouselObj.spinner.rotation.y = tSec * 0.75;
       carouselObj.horses.forEach((h) => {
         h.group.position.y = 1.28 + Math.sin(tSec * 3.4 + h.phase) * 0.32;
       });
+
+      // Animate Music Stage lights, speakers & Ayutthaya band
+      const beat = Math.abs(Math.sin(tSec * 6.2));
+      stageObj.speakers.forEach((spk) => {
+        spk.scale.setScalar(1 + beat * 0.08);
+      });
+      stageObj.spotA.intensity = 2.0 + Math.sin(tSec * 5) * 1.5;
+      stageObj.spotB.intensity = 2.0 + Math.cos(tSec * 5) * 1.5;
+      stageObj.band1.armL.rotation.x = -0.6 + Math.sin(tSec * 8) * 0.35;
+      stageObj.band1.armR.rotation.x = -0.6 - Math.sin(tSec * 8) * 0.35;
+      stageObj.band2.armL.rotation.x = -0.5 - Math.cos(tSec * 8) * 0.4;
+      stageObj.band2.armR.rotation.x = -0.5 + Math.cos(tSec * 8) * 0.4;
 
       // Pulse trigger rings
       triggerRings.forEach(({ mesh, item }) => {
@@ -1076,7 +1484,6 @@ export function TempleFairWorld({
       const riding = ridingRef.current;
 
       if (riding === 'ferris') {
-        // Seat player inside Cabin #0 of the Ferris wheel!
         cabins[0].getWorldPosition(tempWorldPos);
         ws.px = tempWorldPos.x;
         ws.pz = tempWorldPos.z;
@@ -1098,7 +1505,6 @@ export function TempleFairWorld({
         camPos.lerp(desiredCam, 0.12);
         camTarget.lerp(desiredTarget, 0.14);
       } else if (riding === 'carousel') {
-        // Seat player on Horse #0 of the Carousel!
         const horse0 = carouselObj.horses[0].group;
         horse0.getWorldPosition(tempWorldPos);
         ws.px = tempWorldPos.x;
@@ -1120,8 +1526,30 @@ export function TempleFairWorld({
         const desiredTarget = new THREE.Vector3(12.5, 2.0, -0.5);
         camPos.lerp(desiredCam, 0.12);
         camTarget.lerp(desiredTarget, 0.14);
+      } else if (riding === 'stage') {
+        // Dance rhythmically on the 3D Music Stage!
+        ws.px = -11.4;
+        ws.pz = -0.5;
+        const jump = Math.abs(Math.sin(tSec * 6.2)) * 0.25;
+        playerRig.group.position.set(-11.4, 0.85 + jump, -0.5);
+        playerRig.group.rotation.y = Math.PI / 2 + Math.sin(tSec * 3.1) * 0.35;
+        if (playerRig.ring) playerRig.ring.visible = false;
+        playerRig.armL.rotation.x = -1.3 + Math.sin(tSec * 9) * 0.45;
+        playerRig.armR.rotation.x = -1.3 - Math.sin(tSec * 9) * 0.45;
+        playerRig.legL.rotation.x = Math.sin(tSec * 6.2) * 0.3;
+        playerRig.legR.rotation.x = -Math.sin(tSec * 6.2) * 0.3;
+
+        const yaw = cameraYawRef.current;
+        const desiredCam = new THREE.Vector3(
+          -12.0 + Math.cos(yaw) * 10.5,
+          5.6,
+          -0.5 + Math.sin(yaw) * 10.5
+        );
+        const desiredTarget = new THREE.Vector3(-12.0, 2.2, -0.5);
+        camPos.lerp(desiredCam, 0.12);
+        camTarget.lerp(desiredTarget, 0.14);
       } else {
-        // Normal GTA Walking Mode
+        // Normal GTA Walking / Running Mode (WASD + Shift or Joystick)
         if (playerRig.ring) playerRig.ring.visible = true;
         let ix = joystickRef.current.dx;
         let iy = joystickRef.current.dy;
@@ -1132,6 +1560,9 @@ export function TempleFairWorld({
         if (keys['arrowdown'] || keys['s']) iy += 1;
 
         const mag = Math.hypot(ix, iy);
+        const isSprinting = Boolean(keys['shift']) || (joystickRef.current.active && mag > 0.78);
+        const moveSpeed = isSprinting ? PLAYER_RUN_SPEED : PLAYER_WALK_SPEED;
+
         if (mag > 0.08) {
           const clamped = Math.min(1, mag);
           const nx = ix / mag;
@@ -1141,14 +1572,14 @@ export function TempleFairWorld({
           const worldDz = -nx * Math.sin(yaw) + ny * Math.cos(yaw);
 
           const next = resolveCollisions(
-            ws.px + worldDx * PLAYER_SPEED * clamped * dt,
-            ws.pz + worldDz * PLAYER_SPEED * clamped * dt
+            ws.px + worldDx * moveSpeed * clamped * dt,
+            ws.pz + worldDz * moveSpeed * clamped * dt
           );
           ws.px = next.x;
           ws.pz = next.z;
           ws.angle = Math.atan2(worldDx, worldDz);
-          ws.walkCycle += dt * 11 * clamped;
-          ws.stepTimer += dt * clamped;
+          ws.walkCycle += dt * (isSprinting ? 15 : 10) * clamped;
+          ws.stepTimer += dt * clamped * (isSprinting ? 1.45 : 1);
           if (ws.stepTimer >= 0.34) {
             ws.stepTimer = 0;
             sound.playFootstep();
@@ -1158,11 +1589,11 @@ export function TempleFairWorld({
           }
           setShowWalkHint(false);
 
-          const swing = Math.sin(ws.walkCycle) * 0.65;
+          const swing = Math.sin(ws.walkCycle) * (isSprinting ? 0.85 : 0.6);
           playerRig.legL.rotation.x = swing;
           playerRig.legR.rotation.x = -swing;
-          playerRig.armL.rotation.x = -swing * 0.7;
-          playerRig.armR.rotation.x = swing * 0.7;
+          playerRig.armL.rotation.x = -swing * 0.75;
+          playerRig.armR.rotation.x = swing * 0.75;
         } else {
           playerRig.legL.rotation.x *= 0.8;
           playerRig.legR.rotation.x *= 0.8;
@@ -1175,9 +1606,9 @@ export function TempleFairWorld({
 
         const yaw = cameraYawRef.current;
         const desiredCam = new THREE.Vector3(
-          ws.px + Math.sin(yaw) * 10.5,
+          ws.px + Math.sin(yaw) * 10.8,
           8.2,
-          ws.pz + Math.cos(yaw) * 10.5
+          ws.pz + Math.cos(yaw) * 10.8
         );
         const desiredTarget = new THREE.Vector3(ws.px, 1.5, ws.pz);
         camPos.lerp(desiredCam, 0.12);
@@ -1199,14 +1630,14 @@ export function TempleFairWorld({
         setNearbyAttraction(found);
       }
 
-      // Update 3D NPCs
+      // Update 3D Ayutthaya NPCs
       npcs.forEach((npc) => {
         const dx = npc.tx - npc.x;
         const dz = npc.tz - npc.z;
         const dist = Math.hypot(dx, dz);
         if (dist < 0.8) {
-          npc.tx = (Math.random() - 0.5) * 18;
-          npc.tz = -5 + Math.random() * 17;
+          npc.tx = (Math.random() - 0.5) * 24;
+          npc.tz = -6 + Math.random() * 19;
         } else {
           npc.x += (dx / dist) * npc.speed * dt;
           npc.z += (dz / dist) * npc.speed * dt;
@@ -1333,8 +1764,8 @@ export function TempleFairWorld({
 
         <!-- Title Badge (Top Right) -->
         <div className="pointer-events-none absolute top-2 right-3 bg-purple-950/80 border-2 border-amber-300/70 rounded-2xl px-3 py-1 text-right shadow-lg">
-          <div className="font-display text-sm font-extrabold text-amber-300 leading-tight">งานวัดหรรษา 3D</div>
-          <div className="text-[10px] font-bold text-pink-200">ปัดจอหมุนมุมกล้องได้!</div>
+          <div className="font-display text-sm font-extrabold text-amber-300 leading-tight">งานวัดกรุงศรีฯ 3D</div>
+          <div className="text-[10px] font-bold text-pink-200">WASD เดิน/วิ่ง • กด F เล่น</div>
         </div>
 
         ${floatingNotice &&
@@ -1352,7 +1783,7 @@ export function TempleFairWorld({
         html`
           <div className="pointer-events-none absolute top-28 inset-x-4 flex justify-center">
             <div className="bg-purple-950/85 border-2 border-amber-300 text-amber-200 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-lg text-center animate-bounce">
-              🕹️ เลื่อนจอยซ้ายเพื่อเดิน • ปัดจอหมุนกล้อง!
+              🕹️ เลื่อนจอย หรือกด WASD (+Shift วิ่ง) • กด F เข้าซุ้ม!
             </div>
           </div>
         `}
@@ -1387,7 +1818,7 @@ export function TempleFairWorld({
                   onClick=${exitRide}
                   className="btn-chunky px-5 py-4 rounded-3xl bg-gradient-to-b from-rose-400 to-red-500 border-4 border-white border-b-[7px] border-b-rose-800 text-white font-display text-lg font-extrabold shadow-2xl"
                 >
-                  ${activeRideInfo.exitLabel}
+                  ${activeRideInfo.exitLabel} [F]
                 </button>
               `
             : nearbyAttraction
@@ -1397,12 +1828,12 @@ export function TempleFairWorld({
                   onClick=${() => handleAction(nearbyAttraction)}
                   className="btn-chunky px-5 py-4 rounded-3xl bg-gradient-to-b from-emerald-400 to-green-500 border-4 border-white border-b-[7px] border-b-emerald-700 text-white font-display text-lg font-extrabold shadow-2xl animate-bounce"
                 >
-                  ${nearbyAttraction.actionLabel}
+                  ${nearbyAttraction.actionLabel} [F]
                 </button>
               `
             : html`
                 <div className="pointer-events-none px-4 py-3 rounded-3xl bg-purple-950/70 border-2 border-purple-400/50 text-purple-200 text-xs font-bold text-center shadow">
-                  เดินเข้าวงแสงสีทอง<br />เพื่อเล่นซุ้มหรือขึ้นเครื่องเล่น!
+                  เดินเข้าวงแสงสีทอง<br />แล้วกด [F] หรือแตะปุ่ม!
                 </div>
               `}
         </div>
@@ -1413,10 +1844,10 @@ export function TempleFairWorld({
           <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-purple-950/80 backdrop-blur-sm">
             <div className="w-full max-w-[350px] rounded-[2rem] bg-gradient-to-b from-amber-50 to-orange-100 border-4 border-amber-400 shadow-2xl p-4 animate-pop-in max-h-[82dvh] overflow-y-auto">
               <h3 className="font-display text-xl font-extrabold text-purple-950 text-center">
-                🗺️ แผนที่งานวัด 3D
+                🗺️ แผนที่งานวัดกรุงศรีฯ
               </h3>
               <p className="text-xs font-bold text-amber-800 text-center mt-0.5 mb-2.5">
-                แตะซุ้มหรือเครื่องเล่นที่อยากไปได้เลย!
+                แตะซุ้ม ร้านค้า หรือเครื่องเล่นที่อยากไปได้เลย!
               </p>
               <div className="flex flex-col gap-1.5">
                 ${ALL_ATTRACTIONS.map(
