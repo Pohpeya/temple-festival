@@ -1064,17 +1064,10 @@ export function TempleFairWorld({
     [playerPosRef]
   );
 
-  // Keyboard Controls: WASD / Arrows + Shift (Run) + F / Space / Enter (Interact)
+  // Keyboard movement support (without F key)
   useEffect(() => {
     const onKeyDown = (e) => {
-      const k = e.key.toLowerCase();
-      keysRef.current[k] = true;
-      if (k === 'f' || k === ' ' || k === 'enter') {
-        if (ridingRef.current || nearbyRef.current) {
-          e.preventDefault();
-          handleAction(nearbyRef.current);
-        }
-      }
+      keysRef.current[e.key.toLowerCase()] = true;
     };
     const onKeyUp = (e) => {
       keysRef.current[e.key.toLowerCase()] = false;
@@ -1098,15 +1091,15 @@ export function TempleFairWorld({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.32;
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b061a);
-    scene.fog = new THREE.FogExp2(0x140a28, 0.011);
+    scene.background = new THREE.Color(0x3e1e54);
+    scene.fog = new THREE.FogExp2(0x4a245e, 0.0065);
 
     const camera = new THREE.PerspectiveCamera(52, 1, 0.4, 165);
 
@@ -1119,19 +1112,34 @@ export function TempleFairWorld({
     const glowTex = createGlowSpriteTexture();
     const skyTex = createNightSkyTexture();
 
-    // Realistic Twilight/Midnight Sky Dome + Full Moon
+    // Golden-Hour Twilight Sky Dome + Low Setting Sun & Soft Sunset Halo
     const skyDome = new THREE.Mesh(
       new THREE.SphereGeometry(95, 24, 18),
       new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
     );
     scene.add(skyDome);
 
-    const moon = new THREE.Mesh(
-      new THREE.SphereGeometry(2.6, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xfef9c3, fog: false })
+    const sun = new THREE.Mesh(
+      new THREE.SphereGeometry(4.2, 18, 18),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, fog: false })
     );
-    moon.position.set(-28, 36, -54);
-    scene.add(moon);
+    sun.position.set(-28, 11, -56);
+    scene.add(sun);
+
+    const sunHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTex,
+        color: 0xfb923c,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        fog: false,
+      })
+    );
+    sunHalo.position.set(-28, 11, -56);
+    sunHalo.scale.set(28, 28, 1);
+    scene.add(sunHalo);
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
@@ -1144,11 +1152,11 @@ export function TempleFairWorld({
     observer.observe(container);
     resize();
 
-    // Realistic Night Lighting + High-Res Soft Shadows
-    scene.add(new THREE.HemisphereLight(0x818cf8, 0x271410, 0.62));
+    // Bright Golden-Hour Twilight Lighting + Soft Sunset Shadows
+    scene.add(new THREE.HemisphereLight(0xfde68a, 0x6b21a8, 1.18));
 
-    const dirLight = new THREE.DirectionalLight(0xe0e7ff, 1.1);
-    dirLight.position.set(18, 32, 20);
+    const dirLight = new THREE.DirectionalLight(0xffbe76, 1.75);
+    dirLight.position.set(-24, 22, -38);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
     dirLight.shadow.bias = -0.0005;
@@ -1168,7 +1176,7 @@ export function TempleFairWorld({
     // Textured Ground & Cobblestone Temple Plaza
     const grass = new THREE.Mesh(
       new THREE.PlaneGeometry(140, 140),
-      new THREE.MeshStandardMaterial({ color: 0x101814, roughness: 0.96 })
+      new THREE.MeshStandardMaterial({ color: 0x223826, roughness: 0.92 })
     );
     grass.rotation.x = -Math.PI / 2;
     grass.receiveShadow = true;
@@ -1858,7 +1866,7 @@ export function TempleFairWorld({
         <!-- Title Badge (Top Right) -->
         <div className="pointer-events-none absolute top-2 right-3 bg-purple-950/80 border-2 border-amber-300/70 rounded-2xl px-3 py-1 text-right shadow-lg">
           <div className="font-display text-sm font-extrabold text-amber-300 leading-tight">งานวัดกรุงศรีฯ 3D</div>
-          <div className="text-[10px] font-bold text-pink-200">WASD เดิน/วิ่ง • กด F เล่น</div>
+          <div className="text-[10px] font-bold text-pink-200">เดินเที่ยวซุ้มงานวัด!</div>
         </div>
 
         ${floatingNotice &&
@@ -1876,7 +1884,7 @@ export function TempleFairWorld({
         html`
           <div className="pointer-events-none absolute top-28 inset-x-4 flex justify-center">
             <div className="bg-purple-950/85 border-2 border-amber-300 text-amber-200 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-lg text-center animate-bounce">
-              🕹️ เลื่อนจอย หรือกด WASD (+Shift วิ่ง) • กด F เข้าซุ้ม!
+              🕹️ เลื่อนจอยซ้ายเพื่อเดิน/วิ่ง • ปัดจอหมุนมุมกล้อง!
             </div>
           </div>
         `}
@@ -1911,7 +1919,7 @@ export function TempleFairWorld({
                   onClick=${exitRide}
                   className="btn-chunky px-5 py-4 rounded-3xl bg-gradient-to-b from-rose-400 to-red-500 border-4 border-white border-b-[7px] border-b-rose-800 text-white font-display text-lg font-extrabold shadow-2xl"
                 >
-                  ${activeRideInfo.exitLabel} [F]
+                  ${activeRideInfo.exitLabel}
                 </button>
               `
             : nearbyAttraction
@@ -1921,12 +1929,12 @@ export function TempleFairWorld({
                   onClick=${() => handleAction(nearbyAttraction)}
                   className="btn-chunky px-5 py-4 rounded-3xl bg-gradient-to-b from-emerald-400 to-green-500 border-4 border-white border-b-[7px] border-b-emerald-700 text-white font-display text-lg font-extrabold shadow-2xl animate-bounce"
                 >
-                  ${nearbyAttraction.actionLabel} [F]
+                  ${nearbyAttraction.actionLabel}
                 </button>
               `
             : html`
                 <div className="pointer-events-none px-4 py-3 rounded-3xl bg-purple-950/70 border-2 border-purple-400/50 text-purple-200 text-xs font-bold text-center shadow">
-                  เดินเข้าวงแสงสีทอง<br />แล้วกด [F] หรือแตะปุ่ม!
+                  เดินเข้าวงแสงสีทอง<br />เพื่อแตะเล่นซุ้ม!
                 </div>
               `}
         </div>

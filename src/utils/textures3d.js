@@ -207,7 +207,7 @@ export function createGlowSpriteTexture(innerColor = 'rgba(254, 240, 138, 1)', o
 }
 
 /**
- * Generates a twilight-to-midnight sky dome texture with horizon warmth and stars.
+ * Generates a warm golden-hour twilight / dusk sky dome texture with soft sunset glow.
  */
 export function createNightSkyTexture() {
   const c = document.createElement('canvas');
@@ -216,20 +216,21 @@ export function createNightSkyTexture() {
   const ctx = c.getContext('2d');
 
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.0, '#070414');
-  grad.addColorStop(0.45, '#13092b');
-  grad.addColorStop(0.75, '#2b134a');
-  grad.addColorStop(0.92, '#5c2459');
-  grad.addColorStop(1.0, '#8c3b32');
+  grad.addColorStop(0.0, '#1e1b4b');
+  grad.addColorStop(0.32, '#4338ca');
+  grad.addColorStop(0.55, '#7e22ce');
+  grad.addColorStop(0.72, '#db2777');
+  grad.addColorStop(0.86, '#f97316');
+  grad.addColorStop(1.0, '#fde047');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle stars in upper hemisphere
-  for (let i = 0; i < 240; i++) {
+  // Faint early-evening stars high in the sky
+  for (let i = 0; i < 90; i++) {
     const x = Math.random() * 512;
-    const y = Math.random() * 340;
-    const r = Math.random() * 1.5 + 0.4;
-    ctx.fillStyle = `rgba(254, 249, 195, ${0.4 + Math.random() * 0.6})`;
+    const y = Math.random() * 190;
+    const r = Math.random() * 1.2 + 0.35;
+    ctx.fillStyle = `rgba(254, 249, 195, ${0.25 + Math.random() * 0.45})`;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
