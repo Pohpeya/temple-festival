@@ -186,6 +186,42 @@ const BOOTHS = [
     stripeB: 0xfde047,
     icon: '🏮',
   },
+  {
+    id: 'dunk-tank',
+    type: 'game',
+    title: 'สาวน้อยตกน้ำ',
+    actionLabel: '💦 เล่นสาวน้อยตกน้ำ!',
+    x: -5.8,
+    z: 4.8,
+    w: 4.8,
+    d: 3.2,
+    rotY: 0,
+    triggerX: -5.8,
+    triggerZ: 8.0,
+    triggerR: 2.4,
+    color: '#38bdf8',
+    stripeA: 0x0284c7,
+    stripeB: 0xfef08a,
+    icon: '💦',
+  },
+  {
+    id: 'egg-lottery',
+    type: 'game',
+    title: 'จับสลากไข่หรรษา',
+    actionLabel: '🥚 เล่นจับสลากไข่!',
+    x: 5.8,
+    z: 4.8,
+    w: 4.8,
+    d: 3.2,
+    rotY: 0,
+    triggerX: 5.8,
+    triggerZ: 8.0,
+    triggerR: 2.4,
+    color: '#a855f7',
+    stripeA: 0x9333ea,
+    stripeB: 0xfde047,
+    icon: '🥚',
+  },
 ];
 
 const RIDES = [
@@ -595,6 +631,31 @@ function buildBoothMesh(b, woodTex) {
       );
       lan.position.set(-1.2 + i * 0.8, 2.55, b.d * 0.36);
       g.add(lan);
+    });
+  } else if (b.id === 'dunk-tank') {
+    // Mini 3D water tank + red target on booth counter
+    const tank = new THREE.Mesh(
+      new THREE.BoxGeometry(1.4, 1.0, 0.7),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7, roughness: 0.2 })
+    );
+    tank.position.set(-0.4, 1.7, b.d * 0.28);
+    const tgt = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.35, 0.35, 0.12, 16),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 })
+    );
+    tgt.rotation.x = Math.PI / 2;
+    tgt.position.set(1.0, 1.85, b.d * 0.36);
+    g.add(tank, tgt);
+  } else if (b.id === 'egg-lottery') {
+    // Mini 3D colorful surprise eggs on counter
+    [0xef4444, 0x38bdf8, 0xfacc15, 0xec4899, 0x22c55e].forEach((col, i) => {
+      const egg = new THREE.Mesh(
+        new THREE.SphereGeometry(0.2, 10, 10),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.3 })
+      );
+      egg.scale.set(1, 1.25, 1);
+      egg.position.set(-1.2 + i * 0.6, 1.45, b.d * 0.34);
+      g.add(egg);
     });
   }
 

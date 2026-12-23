@@ -5,6 +5,8 @@ import { TempleFairWorld } from './components/TempleFairWorld.js';
 import { PrizeModal } from './components/PrizeModal.js';
 import { RingTossGame } from './games/RingTossGame.js';
 import { BalloonDartsGame } from './games/BalloonDartsGame.js';
+import { DunkTankGame } from './games/DunkTankGame.js';
+import { EggLotteryGame } from './games/EggLotteryGame.js';
 import { loadProgress, addBonusTickets } from './utils/storage.js';
 import { sound } from './utils/audio.js';
 
@@ -86,6 +88,28 @@ export function App() {
         ${screen === 'balloon-darts' &&
         html`
           <${BalloonDartsGame}
+            isMuted=${isMuted}
+            onToggleSound=${handleToggleSound}
+            onGoHome=${handleGoHome}
+            onProgressUpdate=${handleProgressUpdate}
+            unlockedPrizes=${progress.unlockedPrizes}
+          />
+        `}
+
+        ${screen === 'dunk-tank' &&
+        html`
+          <${DunkTankGame}
+            isMuted=${isMuted}
+            onToggleSound=${handleToggleSound}
+            onGoHome=${handleGoHome}
+            onProgressUpdate=${handleProgressUpdate}
+            unlockedPrizes=${progress.unlockedPrizes}
+          />
+        `}
+
+        ${screen === 'egg-lottery' &&
+        html`
+          <${EggLotteryGame}
             isMuted=${isMuted}
             onToggleSound=${handleToggleSound}
             onGoHome=${handleGoHome}

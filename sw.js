@@ -1,4 +1,4 @@
-const CACHE_NAME = 'temple-fair-v10';
+const CACHE_NAME = 'temple-fair-v11';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,8 @@ const LOCAL_ASSETS = [
   './src/components/ResultModal.js',
   './src/games/RingTossGame.js',
   './src/games/BalloonDartsGame.js',
+  './src/games/DunkTankGame.js',
+  './src/games/EggLotteryGame.js',
 ];
 
 self.addEventListener('install', (event) => {

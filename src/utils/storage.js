@@ -6,6 +6,8 @@ const DEFAULT_PROGRESS = {
   totalTickets: 0,
   bestRingToss: 0,
   bestBalloonDarts: 0,
+  bestDunkTank: 0,
+  bestEggLottery: 0,
   unlockedPrizes: [],
 };
 
@@ -19,6 +21,8 @@ export function loadProgress() {
       totalTickets: Number(parsed.totalTickets) || 0,
       bestRingToss: Number(parsed.bestRingToss) || 0,
       bestBalloonDarts: Number(parsed.bestBalloonDarts) || 0,
+      bestDunkTank: Number(parsed.bestDunkTank) || 0,
+      bestEggLottery: Number(parsed.bestEggLottery) || 0,
       unlockedPrizes: Array.isArray(parsed.unlockedPrizes) ? parsed.unlockedPrizes : [],
     };
   } catch {
@@ -42,12 +46,20 @@ export function recordRoundResult(gameKey, score, stars, tickets, prizeId) {
   let isNewBest = false;
   let bestRingToss = prev.bestRingToss;
   let bestBalloonDarts = prev.bestBalloonDarts;
+  let bestDunkTank = prev.bestDunkTank;
+  let bestEggLottery = prev.bestEggLottery;
 
   if (gameKey === 'ring-toss' && score > bestRingToss) {
     bestRingToss = score;
     isNewBest = true;
   } else if (gameKey === 'balloon-darts' && score > bestBalloonDarts) {
     bestBalloonDarts = score;
+    isNewBest = true;
+  } else if (gameKey === 'dunk-tank' && score > bestDunkTank) {
+    bestDunkTank = score;
+    isNewBest = true;
+  } else if (gameKey === 'egg-lottery' && score > bestEggLottery) {
+    bestEggLottery = score;
     isNewBest = true;
   }
 
@@ -62,6 +74,8 @@ export function recordRoundResult(gameKey, score, stars, tickets, prizeId) {
     totalTickets: prev.totalTickets + tickets,
     bestRingToss,
     bestBalloonDarts,
+    bestDunkTank,
+    bestEggLottery,
     unlockedPrizes: Array.from(unlockedSet),
   };
 
