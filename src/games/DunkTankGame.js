@@ -34,7 +34,9 @@ export function DunkTankGame({ isMuted, onToggleSound, onGoHome, onProgressUpdat
       girlState: 'sitting', // 'sitting' | 'falling' | 'splashed'
       girlYOffset: 0,
       girlTimer: 0,
-      girlSpeech: 'ปาให้โดนเป้าเลยจ้า!',
+      girlSpeech: 'ปาให้โดนจุดเหลืองตรงกลางเลยจ้า!',
+      orbitAngle: 0,
+      orbitSpeed: 2.1,
       targetWobble: 0,
       aim: { active: false, pointerId: null, x: 0, y: 0 },
       flyingBall: null,
@@ -51,7 +53,7 @@ export function DunkTankGame({ isMuted, onToggleSound, onGoHome, onProgressUpdat
 
   const finishRound = useCallback(
     (finalScore) => {
-      const stars = finalScore >= 150 ? 3 : finalScore >= 75 ? 2 : 1;
+      const stars = finalScore >= 90 ? 3 : finalScore >= 35 ? 2 : 1;
       const ticketsEarned = Math.max(10, Math.round(finalScore / 4) + stars * 5);
       const prize = pickPrizeForStars(stars, unlockedRef.current);
       const { progress, isNewBest, isNewPrize } = recordRoundResult(
@@ -100,19 +102,26 @@ export function DunkTankGame({ isMuted, onToggleSound, onGoHome, onProgressUpdat
     resize();
 
     function getLayout() {
-      const tankX = width * 0.36;
-      const tankY = height * 0.44;
-      const tankW = Math.min(180, width * 0.46);
-      const tankH = Math.min(170, height * 0.30);
+      const tankX = width * 0.5;
+      const tankY = height * 0.56;
+      const tankW = Math.min(190, width * 0.5);
+      const tankH = Math.min(170, height * 0.28);
+      const seatY = tankY - tankH * 0.52;
 
-      // Moving target gently bobs up/down on the right side
+      // Big target orbits in a full circle around the girl
+      const ocx = tankX;
+      const ocy = seatY - 10;
+      const targetR = Math.min(56, width * 0.15);
+      const orbitR = Math.min(
+        Math.min(width * 0.38, height * 0.24, 150),
+        Math.max(40, ocy - targetR - 44)
+      );
       const state = gameRef.current;
-      const bob = state ? Math.sin(state.time * 2.4) * 28 : 0;
-      const targetX = tankX + tankW * 0.5 + Math.min(64, width * 0.17);
-      const targetY = tankY - tankH * 0.1 + bob;
-      const targetR = Math.min(40, width * 0.105);
+      const angle = state ? state.orbitAngle : 0;
+      const targetX = ocx + Math.cos(angle) * orbitR;
+      const targetY = ocy + Math.sin(angle) * orbitR;
 
-      return { tankX, tankY, tankW, tankH, targetX, targetY, targetR };
+      return { tankX, tankY, tankW, tankH, seatY, ocx, ocy, orbitR, targetX, targetY, targetR };
     }
 
     function spawnSplashParticles(x, y) {
@@ -171,6 +180,7 @@ export function DunkTankGame({ isMuted, onToggleSound, onGoHome, onProgressUpdat
       const state = gameRef.current;
       if (!state) return;
       state.time += dt;
+      state.orbitAngle += state.orbitSpeed * dt;
 
       if (state.targetWobble > 0) {
         state.targetWobble = Math.max(0, state.targetWobble - dt * 2.5);
@@ -208,26 +218,28 @@ export function DunkTankGame({ isMuted, onToggleSound, onGoHome, onProgressUpdat
           state.flyingBall = null;
 
           const dist = Math.hypot(hitX - layout.targetX, hitY - layout.targetY);
-          if (dist <= layout.targetR * 0.65 && state.girlState === 'sitting') {
-            // Bullseye! Dunk the girl!
+          if (dist <= layout.targetR * 0.34 && state.girlState === 'sitting') {
+            // Bullseye center only! Dunk the girl!
             state.score += 30;
             setScore(state.score);
             state.targetWobble = 1;
             state.girlState = 'falling';
             state.girlSpeech = 'ว้าย! ตกน้ำแล้ว ฮ่าๆ';
+            const nextMag = Math.min(3.4, Math.abs(state.orbitSpeed) + 0.3);
+            state.orbitSpeed = -Math.sign(state.orbitSpeed || 1) * nextMag;
             spawnHitSparkles(layout.targetX, layout.targetY, '#facc15');
             spawnPopup(layout.targetX, layout.targetY - 26, '+30 ตกน้ำ!', true);
             sound.playRingScore(true);
-          } else if (dist <= layout.targetR * 1.15) {
-            // Outer ring hit
-            state.score += 15;
+          } else if (dist <= layout.targetR) {
+            // On target, but not dead center — no dunk!
+            state.score += 5;
             setScore(state.score);
             state.targetWobble = 0.6;
             spawnHitSparkles(hitX, hitY, ballColor);
-            spawnPopup(hitX, hitY - 18, '+15 เกือบโดน!', false);
+            spawnPopup(hitX, hitY - 18, '+5 เกือบแล้ว! ต้องตรงกลาง', false);
             sound.playRingClink();
           } else {
-            spawnPopup(hitX, hitY - 14, 'วืดนิดเดียว!', false);
+            spawnPopup(hitX, hitY - 14, 'วืด!', false);
             sound.playDartThud();
           }
 
@@ -370,18 +382,27 @@ export function DunkTankGame({ isMuted, onToggleSound, onGoHome, onProgressUpdat
       }
 
       const layout = getLayout();
-      const { tankX, tankY, tankW, tankH, targetX, targetY, targetR } = layout;
+      const { tankX, tankY, tankW, tankH, seatY, ocx, ocy, orbitR, targetX, targetY, targetR } = layout;
 
-      // Lever arm connecting target to tank seat
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 6;
+      // Faint dashed orbit track around the girl
+      ctx.save();
+      ctx.setLineDash([6, 8]);
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.25)';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(tankX + tankW * 0.45, tankY - tankH * 0.45);
+      ctx.arc(ocx, ocy, orbitR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Golden spoke connecting orbit center to the target
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(ocx, ocy);
       ctx.lineTo(targetX, targetY);
       ctx.stroke();
 
       // Girl sitting on top of tank (or falling into water)
-      const seatY = tankY - tankH * 0.52;
       drawGirl(tankX, seatY + state.girlYOffset, state);
 
       // Hinged wooden seat
@@ -420,12 +441,12 @@ export function DunkTankGame({ isMuted, onToggleSound, onGoHome, onProgressUpdat
       ctx.fill();
       ctx.restore();
 
-      // Speech bubble above girl
+      // Speech bubble fixed under the awning
       ctx.save();
       ctx.font = '700 13px Mali, Kanit, sans-serif';
       const tw = ctx.measureText(state.girlSpeech).width + 20;
-      const bx = Math.max(tw / 2 + 8, tankX);
-      const by = seatY - 76;
+      const bx = width * 0.5;
+      const by = 52;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.roundRect(bx - tw / 2, by - 14, tw, 26, 12);
@@ -436,7 +457,7 @@ export function DunkTankGame({ isMuted, onToggleSound, onGoHome, onProgressUpdat
       ctx.fillText(state.girlSpeech, bx, by - 1);
       ctx.restore();
 
-      // Bullseye Target
+      // Bullseye Target (drawn after girl/tank so it passes in front)
       ctx.save();
       ctx.translate(targetX, targetY);
       ctx.rotate(Math.sin(state.time * 24) * 0.18 * state.targetWobble);
@@ -449,15 +470,23 @@ export function DunkTankGame({ isMuted, onToggleSound, onGoHome, onProgressUpdat
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#fef08a';
+      ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(0, 0, targetR * 0.62, 0, Math.PI * 2);
+      ctx.arc(0, 0, targetR * 0.66, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#dc2626';
       ctx.beginPath();
-      ctx.arc(0, 0, targetR * 0.3, 0, Math.PI * 2);
+      ctx.arc(0, 0, targetR * 0.48, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, targetR * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
 
       // Ready Ball at bottom
@@ -642,7 +671,7 @@ export function DunkTankGame({ isMuted, onToggleSound, onGoHome, onProgressUpdat
         html`
           <div className="pointer-events-none absolute bottom-20 inset-x-3 flex justify-center">
             <div className="bg-purple-950/85 border-2 border-amber-300 text-amber-200 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-lg text-center animate-bounce">
-              👆 แตะค้างเล็งเป้าสีแดง ปล่อยนิ้วปาบอล!
+              👆 เล็งให้โดน 'จุดเหลืองตรงกลาง' เท่านั้นถึงจะตกน้ำ!
             </div>
           </div>
         `}

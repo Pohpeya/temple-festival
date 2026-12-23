@@ -497,8 +497,44 @@ class SoundManager {
       osc.connect(g);
       g.connect(ctx.destination);
       osc.start(t);
-      g.stop(t + 0.22);
+      osc.stop(t + 0.22);
     });
+  }
+
+  playStir() {
+    if (this.muted) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Soft shuffling noise burst (eggs sliding against each other)
+    const src = ctx.createBufferSource();
+    src.buffer = this._getNoiseBuffer(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(600, now);
+    filter.frequency.exponentialRampToValueAtTime(900, now + 0.09);
+    filter.Q.value = 1.2;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.06, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    src.connect(filter);
+    filter.connect(ng);
+    ng.connect(ctx.destination);
+    src.start(now);
+    src.stop(now + 0.1);
+
+    // Tiny plastic shell clack
+    const osc = ctx.createOscillator();
+    const og = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(900 + Math.random() * 300, now);
+    og.gain.setValueAtTime(0.04, now);
+    og.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    osc.connect(og);
+    og.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.045);
   }
 }
 

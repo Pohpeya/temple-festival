@@ -1,4 +1,4 @@
-const CACHE_NAME = 'temple-fair-v11';
+const CACHE_NAME = 'temple-fair-v12';
 const LOCAL_ASSETS = [
   './',
   './index.html',
